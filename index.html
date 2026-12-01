@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>АвтоТО</title>
 <style>
@@ -37,10 +37,14 @@ button{font:inherit;cursor:pointer}
 #sh{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
 #sh h3{margin:0 0 8px;font-size:18px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 0}
-input{display:block;width:100%;margin-top:4px;font:16px inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px}
+input{display:block;width:100%;min-width:0;min-height:46px;margin-top:4px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px}
 .bt{display:flex;gap:8px;margin-top:16px}.bt .p{flex:1}
 .now{margin-top:12px;width:100%;background:transparent;color:var(--acc);border:1px dashed var(--acc);border-radius:10px;padding:10px}
 .del{margin-top:14px;width:100%;background:none;border:0;color:var(--bad);padding:8px}
+.dd{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px;-webkit-overflow-scrolling:touch}
+.dd:empty{display:none}
+.opt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px;font-size:16px}
+.opt span{color:var(--mut)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -67,7 +71,19 @@ const DBS="Lada|Лада:Granta,Vesta,Niva Legend,Niva Travel,Largus,Kalina,Prio
 const DB={},RU={};
 DBS.split(';').forEach(r=>{const[h,m]=r.split(':'),[b,ru]=h.split('|');DB[b]=m.split(',');RU[b]=ru});
 const findB=t=>{t=t.trim().toLowerCase();return Object.keys(DB).find(b=>b.toLowerCase()==t||RU[b].toLowerCase()==t)};
-function mdl(){const b=findB($('#cb').value),el=$('#models');if(el)el.innerHTML=b?DB[b].map(m=>`<option value="${esc(m)}">`).join(''):''}
+function cl(){$('#db').innerHTML='';$('#dm').innerHTML=''}
+function dd(k,all){
+  const inp=$(k=='b'?'#cb':'#cm'),q=all?'':inp.value.trim().toLowerCase();
+  let L=[];
+  if(k=='b')L=Object.keys(DB).filter(b=>!q||b.toLowerCase().includes(q)||RU[b].toLowerCase().includes(q)).map(b=>[b,RU[b]]);
+  else{const b=findB($('#cb').value);if(b)L=DB[b].filter(m=>!q||m.toLowerCase().includes(q)).map(m=>[m,''])}
+  const box=$(k=='b'?'#db':'#dm');cl();
+  box.innerHTML=L.map(([v,r])=>`<button type="button" class="opt" data-v="${esc(v)}" onclick="pick('${k}',this.dataset.v)"><b>${esc(v)}</b>${r?`<span>${esc(r)}</span>`:''}</button>`).join('');
+}
+function pick(k,v){
+  if(k=='b'){$('#cb').value=v;$('#cm').value='';cl();$('#cm').focus()}
+  else{$('#cm').value=v;cl();$('#cy').focus()}
+}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.items)S={car:'',km:null,next:100,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null}))};
@@ -98,8 +114,7 @@ function mileage(){
   sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km??''}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function carSheet(){
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" list="brands" autocomplete="off" oninput="mdl()" value="${esc(S.brand||'')}" placeholder="начните вводить, например Kia"></label><label>Модель<input id="cm" list="models" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите"></label><label>Год выпуска<input id="cy" type="number" inputmode="numeric" value="${S.year||''}" placeholder="например 2012"></label><label>Двигатель (необязательно)<input id="ce" value="${esc(S.eng||'')}" placeholder="например 1.6"></label>${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500"></label>`:''}<datalist id="brands">${Object.keys(DB).map(b=>`<option value="${b}" label="${RU[b]}">`).join('')}</datalist><datalist id="models"></datalist><div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
-  mdl();
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<input id="cy" type="number" inputmode="numeric" value="${S.year||''}" placeholder="например 2012" onfocus="cl()"></label><label>Двигатель (необязательно)<input id="ce" value="${esc(S.eng||'')}" placeholder="например 1.6" onfocus="cl()"></label>${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
