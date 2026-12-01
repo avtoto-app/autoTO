@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>АвтоТО</title>
+<style>
+:root{--bg:#e8edf1;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#d3dbe2;--acc:#1b4f8f;--on:#fff;--ok:#2a8a55;--warn:#c98400;--bad:#cf3a2c;--od:#10161c;--odt:#f2f5f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1419;--card:#18212a;--ink:#e8eef3;--mut:#93a1ae;--line:#2a3743;--acc:#6aa5ee;--on:#0e1419;--ok:#4cc386;--warn:#e8b13a;--bad:#f06a5c;--od:#070b0e;--odt:#f2f5f7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1419;--card:#18212a;--ink:#e8eef3;--mut:#93a1ae;--line:#2a3743;--acc:#6aa5ee;--on:#0e1419;--ok:#4cc386;--warn:#e8b13a;--bad:#f06a5c;--od:#070b0e;--odt:#f2f5f7;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.od{display:flex;gap:4px;margin:8px 0 12px}
+.od span{background:var(--od);color:var(--odt);font:600 30px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;width:34px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.od em{align-self:flex-end;color:var(--mut);font-style:normal;margin-left:6px;padding-bottom:4px}
+button{font:inherit;cursor:pointer}
+.p{background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:11px 16px;font-weight:600}
+.s{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 16px}
+.it{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+.it.ok{border-left-color:var(--ok)}.it.warn{border-left-color:var(--warn)}.it.bad{border-left-color:var(--bad)}
+.r{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.b{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.b.ok{color:var(--ok);border-color:var(--ok)}.b.warn{color:var(--warn);border-color:var(--warn)}.b.bad{color:var(--bad);border-color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:9px;margin:9px 0 7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mut)}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.m{font-size:14px}.m2{font-size:13px;color:var(--mut);margin-top:2px}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;z-index:5}
+#ov.on{display:flex}
+#sh{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+#sh h3{margin:0 0 8px;font-size:18px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 0}
+input{display:block;width:100%;margin-top:4px;font:16px inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px}
+.bt{display:flex;gap:8px;margin-top:16px}.bt .p{flex:1}
+.now{margin-top:12px;width:100%;background:transparent;color:var(--acc);border:1px dashed var(--acc);border-radius:10px;padding:10px}
+.del{margin-top:14px;width:100%;background:none;border:0;color:var(--bad);padding:8px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="car" onclick="carSheet()" style="cursor:pointer"></h1>
+  <p class="sub">Нажмите на название, чтобы поменять машину</p>
+  <section class="top">
+    <div>Пробег сейчас</div>
+    <div class="od" id="od"></div>
+    <button class="p" onclick="mileage()">Обновить пробег</button>
+  </section>
+  <div id="list"></div>
+  <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
+  <p class="note">Интервалы ориентировочные, подобраны для бензиновой легковой машины. Сверьте их с сервисной книжкой своей машины, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
+</main>
+<div id="ov"><div id="sh"></div></div>
+<script>
+const DEF=[["Моторное масло",10000,12],["Масляный фильтр",10000,12],["Воздушный фильтр",30000,24],["Салонный фильтр",15000,12],["Свечи зажигания",30000,36],["Топливный фильтр",60000,48],["Тормозная жидкость",30000,24],["Антифриз",40000,24],["Колодки передние",30000,0],["Колодки задние",50000,0],["Тормозные диски",80000,0],["Приводной ремень",60000,48],["Масло АКПП (частично)",60000,48],["Масло МКПП",90000,72],["Стойки стабилизатора",40000,0],["Амортизаторы",80000,0],["Аккумулятор",0,60],["Щётки стеклоочистителя",0,12],["Цепь ГРМ (проверка)",150000,0]];
+const $=s=>document.querySelector(s),K='autoto-v1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.items)S={car:'',km:null,next:100,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null}))};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const mt=r=>r>=1?Math.round(r)+' мес':Math.max(0,Math.round(r*30))+' дн';
+function info(i){
+  if(S.km==null)return{c:'na',p:-1,t:'Сначала укажите пробег'};
+  if(i.lastKm==null)return{c:'na',p:-1,t:'Нажмите и укажите, когда меняли'};
+  const u=[],t=[];
+  if(i.km){const r=i.km-(S.km-i.lastKm);u.push(1-r/i.km);t.push(r<0?'просрочено на '+fmt(-r)+' км':'ост. '+fmt(r)+' км')}
+  if(i.mo){const r=i.mo-(Date.now()-new Date(i.lastDate))/2629800000;u.push(1-r/i.mo);t.push(r<0?'просрочено на '+mt(-r):'ост. '+mt(r))}
+  if(!u.length)return{c:'na',p:-0.5,t:'Замена по состоянию'};
+  const p=Math.max(...u);
+  return{c:p>=1?'bad':p>=.85?'warn':'ok',p,t:t.join(', ')};
+}
+function render(){
+  $('#car').textContent=S.car||'Моя машина';
+  const s=S.km==null?'      ':String(Math.min(S.km,999999)).padStart(6,'0');
+  $('#od').innerHTML=[...s].map(c=>'<span>'+(c==' '?'–':c)+'</span>').join('')+'<em>км</em>';
+  const L=S.items.map(i=>({i,f:info(i)})).sort((a,b)=>b.f.p-a.f.p);
+  const lab={ok:'Норма',warn:'Скоро',bad:'Пора',na:'—'};
+  $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
+}
+function sheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('on')}
+function hide(){$('#ov').classList.remove('on')}
+function mileage(){
+  sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km??''}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
+}
+function carSheet(){
+  sheet(`<h3>Ваша машина</h3><label>Название<input id="cn" value="${esc(S.car||'')}" placeholder="например, Toyota Corolla 2015"></label>${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+}
+function saveCar(){
+  const n=$('#cn').value.trim();if(!n){alert('Введите название машины');return}
+  const v=$('#v');if(v&&v.value!==''){const k=parseInt(v.value);if(isNaN(k)||k<0){alert('Введите пробег числом, например 148500');return}S.km=k}
+  S.car=n;save();hide();render();
+}
+function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}S.km=v;save();hide();render()}
+function edit(id){
+  const i=S.items.find(x=>x.id==id);
+  sheet(`<h3>${esc(i.name)}</h3><label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
+}
+function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=S.km}
+function saveIt(id){
+  const i=S.items.find(x=>x.id==id),d=$('#d').value,k=$('#k').value;
+  if(d&&k!==''){i.lastDate=d;i.lastKm=parseInt(k)}
+  else if(!d&&k===''){i.lastDate=null;i.lastKm=null}
+  else{alert('Заполните и дату, и пробег замены');return}
+  i.km=Math.max(0,parseInt($('#ik').value)||0);i.mo=Math.max(0,parseInt($('#im').value)||0);
+  save();hide();render();
+}
+function delIt(id){if(confirm('Удалить этот расходник?')){S.items=S.items.filter(x=>x.id!=id);save();hide();render()}}
+function addSheet(){
+  sheet(`<h3>Новый расходник</h3><label>Название<input id="n" placeholder="например, Шаровые опоры"></label><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="0"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="0"></label><div class="bt"><button class="p" onclick="addIt()">Добавить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+}
+function addIt(){
+  const n=$('#n').value.trim();if(!n){alert('Введите название');return}
+  S.items.push({id:S.next++,name:n,km:Math.max(0,parseInt($('#ik').value)||0),mo:Math.max(0,parseInt($('#im').value)||0),lastKm:null,lastDate:null});
+  save();hide();render();
+}
+$('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
+$('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
+render();
+if(S.km==null||!S.car)carSheet();
+</script>
+</body>
+</html>
