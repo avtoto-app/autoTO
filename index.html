@@ -175,7 +175,7 @@ function applyRec(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Двигатель (необязательно)<input id="ce" value="${esc(S.eng||'')}" placeholder="например 1.6" onfocus="cl()"></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
@@ -187,7 +187,7 @@ function saveCar(){
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
   S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
-  S.car=[b,m].filter(Boolean).join(' ')+(y?' '+y:'')+(e?', '+e:'');
+  S.car=[b,m].filter(Boolean).join(' ')+(y?' '+y:'')+(e?', '+e+' л':'');
   save();hide();render();
 }
 function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}S.km=v;save();hide();render()}
