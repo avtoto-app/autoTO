@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <div id="list"></div>
   <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
-  <p class="note">Интервалы ориентировочные, подобраны для бензиновой легковой машины. Сверьте их с сервисной книжкой своей машины, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
+  <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
   <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и ничего не отправляет на сервер: все записи хранятся только в браузере вашего телефона.</p>
 </main>
 <div id="ov"><div id="sh"></div></div>
@@ -130,9 +130,52 @@ function hide(){$('#ov').classList.remove('on')}
 function mileage(){
   sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km??''}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
+const OPT={fuel:['Бензин','Дизель','Гибрид'],turbo:['Нет','Турбо'],gear:['МКПП','АКПП','Вариатор','Робот'],timing:['Цепь','Ремень','Не знаю'],drive:['Передний','Задний','Полный'],use:['Город и пробки','Смешанно','Трасса']};
+const LBL={fuel:'Топливо',turbo:'Наддув',gear:'Коробка передач',timing:'Привод ГРМ',drive:'Привод',use:'Где в основном ездите'};
+const selH=k=>`<label>${LBL[k]}<select id="a-${k}" onfocus="cl()"><option value="">Выберите</option>${OPT[k].map(o=>`<option${(S.attrs||{})[k]==o?' selected':''}>${o}</option>`).join('')}</select></label>`;
+const DEFN=new Set(DEF.map(d=>d[0]));
+function rec(){
+  const a=S.attrs||{},age=S.year?new Date().getFullYear()-S.year:0,km=S.km||0;
+  const dsl=a.fuel=='Дизель',tb=a.turbo=='Турбо'||dsl,city=a.use=='Город и пробки',f=city?.8:1,R=n=>Math.round(n*f/500)*500;
+  const L=[],add=(name,k,m,why)=>L.push({name,km:k,mo:m,why:why||''});
+  const oil=R(tb?8000:10000);
+  add('Моторное масло',oil,12,(tb?'Турбо и дизель сильнее нагружают масло. ':'')+(city?'Город и пробки: интервал сокращён. ':'')+'Раз в год даже при малом пробеге.');
+  add('Масляный фильтр',oil,12,'Меняется вместе с маслом.');
+  add('Воздушный фильтр',30000,24,'Забитый фильтр повышает расход и снижает мощность.');
+  add('Салонный фильтр',15000,12,'Раз в год: влияет на воздух в салоне и работу печки.');
+  if(!dsl)add('Свечи зажигания',30000,36,'Для иридиевых свечей интервал больше, смотрите в книжке.');
+  add('Топливный фильтр',dsl?30000:60000,dsl?24:48,dsl?'Дизель чувствителен к качеству топлива, фильтр меняют чаще.':'');
+  add('Тормозная жидкость',30000,24,'Впитывает влагу, поэтому меняется и по времени, а не только по пробегу.');
+  add('Антифриз',40000,24,'Срок зависит от типа жидкости, уточните по книжке.');
+  if(a.timing=='Ремень')add('Ремень ГРМ с роликами',90000,60,'Обрыв ремня может сломать двигатель, меняйте строго по сроку.');
+  else if(a.timing=='Цепь')add('Цепь ГРМ (проверка)',150000,0,'Цепь живёт долго, но растянутая цепь шумит. Проверяйте при большом пробеге.');
+  else add('ГРМ: ремень или цепь (уточнить)',90000,60,'Узнайте по книжке, что стоит на вашем моторе. У ремня замена обязательна.');
+  add('Приводной ремень',60000,48,'');
+  add('Колодки передние',R(30000),0,city?'В городе колодки изнашиваются быстрее.':'');
+  add('Колодки задние',R(50000),0,'');
+  add('Тормозные диски',R(80000),0,'');
+  if(a.gear=='МКПП')add('Масло МКПП',90000,72,'');
+  if(a.gear=='АКПП')add('Масло АКПП (частично)',60000,48,'У многих коробок регламент «без замены», но на практике масло меняют примерно раз в 60 тыс. км.');
+  if(a.gear=='Вариатор')add('Масло вариатора',40000,36,'Вариатор очень чувствителен к состоянию масла.');
+  if(a.gear=='Робот')add('Масло роботизированной КПП',60000,48,'Тип масла и интервал сильно зависят от коробки, сверьтесь с книжкой.');
+  if(a.drive=='Полный')add('Масло раздатки и заднего моста',60000,48,'Есть только у полноприводных машин.');
+  add('Стойки стабилизатора',40000,0,'Изнашиваются раньше других деталей подвески, стук на неровностях.');
+  add('Амортизаторы',80000,0,'');
+  if(age>=8)add('Шаровые опоры, рычаги, сайлентблоки: осмотр',0,12,'С возрастом резина и шарниры изнашиваются, смотрите раз в год.');
+  if(age>=10)add('Патрубки, шланги и сальники: осмотр',0,12,'Старая резина сохнет и начинает течь.');
+  if(km>=100000)add('Ступичные подшипники: осмотр',0,12,'После 100 тыс. км стоит проверять гул при движении.');
+  add('Аккумулятор',0,60,'');
+  add('Щётки стеклоочистителя',0,12,'');
+  return L;
+}
+function applyRec(){
+  const L=rec(),names=new Set(L.map(x=>x.name));
+  L.forEach(r=>{const i=S.items.find(x=>x.name==r.name);if(i){i.km=r.km;i.mo=r.mo;i.why=r.why;i.auto=1}else S.items.push({id:S.next++,name:r.name,km:r.km,mo:r.mo,why:r.why,auto:1,lastKm:null,lastDate:null})});
+  S.items=S.items.filter(i=>names.has(i.name)||i.lastKm!=null||!(i.auto||DEFN.has(i.name)));
+}
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Двигатель (необязательно)<input id="ce" value="${esc(S.eng||'')}" placeholder="например 1.6" onfocus="cl()"></label>${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Двигатель (необязательно)<input id="ce" value="${esc(S.eng||'')}" placeholder="например 1.6" onfocus="cl()"></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
@@ -140,14 +183,17 @@ function saveCar(){
   const m=$('#cm').value.trim(),y=parseInt($('#cy').value)||'',e=$('#ce').value.trim(),v=$('#v');
   if(y!==''&&(y<1950||y>new Date().getFullYear()+1)){alert('Проверьте год выпуска');return}
   if(v&&v.value!==''){const k=parseInt(v.value);if(isNaN(k)||k<0){alert('Введите пробег числом, например 148500');return}S.km=k}
-  S.brand=b;S.model=m;S.year=y;S.eng=e;
+  const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
+  const key=JSON.stringify(at)+y,ch=key!=S.akey;
+  S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
+  if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
   S.car=[b,m].filter(Boolean).join(' ')+(y?' '+y:'')+(e?', '+e:'');
   save();hide();render();
 }
 function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}S.km=v;save();hide();render()}
 function edit(id){
   const i=S.items.find(x=>x.id==id);
-  sheet(`<h3>${esc(i.name)}</h3><label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
+  sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
 }
 function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=S.km}
 function saveIt(id){
