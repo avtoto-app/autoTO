@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="АвтоТО">
+<meta name="theme-color" content="#1b4f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
@@ -53,8 +57,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </head>
 <body>
 <main>
+  <select id="gs" onchange="switchCar(this.value)" aria-label="Гараж" style="margin:0 0 10px"></select>
   <h1 id="car" onclick="carSheet()" style="cursor:pointer"></h1>
   <p class="sub">Нажмите на название, чтобы поменять машину</p>
+  <div id="al"></div>
   <section class="top" id="wel" hidden><b>Начните с главного</b><p class="m2">Укажите свою машину и текущий пробег, и приложение покажет, когда пора менять расходники.</p><button class="p" onclick="carSheet()">Указать машину</button></section>
   <section class="top">
     <div>Пробег сейчас</div>
@@ -63,6 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <div id="list"></div>
   <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
+  <section class="top" style="margin-top:16px"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены, а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
   <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
   <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и ничего не отправляет на сервер: все записи хранятся только в браузере вашего телефона.</p>
 </main>
@@ -100,10 +107,14 @@ function pick(k,v){
   if(k=='b'){$('#cb').value=v;$('#cm').value='';cl();$('#cm').focus()}
   else{$('#cm').value=v;cl();if(document.activeElement)document.activeElement.blur()}
 }
-let S=null;
-try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!S.items)S={car:'',km:null,next:100,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null}))};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let G=null,S=null;
+try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
+const newCar=id=>({id,car:'',km:null,next:100,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null}))});
+if(G&&G.items){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
+if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
+G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ')});
+S=G.cars.find(c=>c.id==G.cur)||G.cars[0];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500)};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const mt=r=>r>=1?Math.round(r)+' мес':Math.max(0,Math.round(r*30))+' дн';
 function info(i){
@@ -117,11 +128,17 @@ function info(i){
   return{c:p>=1?'bad':p>=.85?'warn':'ok',p,t:t.join(', ')};
 }
 function render(){
+  $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
   $('#car').textContent=S.car||'Моя машина';
   $('#wel').hidden=!!(S.car&&S.km!=null);
   const s=S.km==null?'      ':String(Math.min(S.km,999999)).padStart(6,'0');
   $('#od').innerHTML=[...s].map(c=>'<span>'+(c==' '?'–':c)+'</span>').join('')+'<em>км</em>';
   const L=S.items.map(i=>({i,f:info(i)})).sort((a,b)=>b.f.p-a.f.p);
+  $('#rem').value=G.rem||14;
+  const lh=(S.h||[]).slice(-1)[0],dy=lh?Math.floor((Date.now()-new Date(lh.d))/864e5):null,nb=L.filter(x=>x.f.c=='bad'||x.f.c=='warn').length,M=[];
+  if(S.km!=null&&dy!=null&&dy>=(G.rem||14))M.push(`Пора обновить пробег: последний раз ${dy} дн. назад. <button class="s" style="margin-top:8px" onclick="mileage()">Обновить</button>`);
+  if(nb)M.push(`Расходников, которые скоро или уже пора менять: ${nb}.`);
+  $('#al').innerHTML=M.map(t=>`<div class="top" style="border-left:5px solid var(--warn)">${t}</div>`).join('');
   const lab={ok:'Норма',warn:'Скоро',bad:'Пора',na:'—'};
   $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
 }
@@ -173,24 +190,98 @@ function applyRec(){
   L.forEach(r=>{const i=S.items.find(x=>x.name==r.name);if(i){i.km=r.km;i.mo=r.mo;i.why=r.why;i.auto=1}else S.items.push({id:S.next++,name:r.name,km:r.km,mo:r.mo,why:r.why,auto:1,lastKm:null,lastDate:null})});
   S.items=S.items.filter(i=>names.has(i.name)||i.lastKm!=null||!(i.auto||DEFN.has(i.name)));
 }
+function logKm(v){S.h=S.h||[];const l=S.h[S.h.length-1];if(l&&l.d==today())l.k=v;else S.h.push({d:today(),k:v});S.h=S.h.slice(-60)}
+function perDay(c){const h=c.h||[];if(h.length<2)return 40;const a=h[0],b=h[h.length-1],d=(new Date(b.d)-new Date(a.d))/864e5;return d>=14&&b.k>a.k?Math.max(5,Math.min(300,(b.k-a.k)/d)):40}
+function due(i,c){
+  if(i.lastKm==null||c.km==null)return null;
+  const t=[],now=Date.now();
+  if(i.km)t.push(now+(i.km-(c.km-i.lastKm))/perDay(c)*864e5);
+  if(i.mo){const d=new Date(i.lastDate);d.setMonth(d.getMonth()+i.mo);t.push(+d)}
+  return t.length?new Date(Math.max(now+864e5,Math.min(...t))):null;
+}
+function fold(l){const e=new TextEncoder();let o='',c='',n=0;for(const ch of l){const b=e.encode(ch).length;if(n+b>73){o+=c+'\r\n ';c='';n=1}c+=ch;n+=b}return o+c}
+function ics(){
+  const z=n=>String(n).padStart(2,'0'),D=d=>d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()),X=t=>t.replace(/[\\;,]/g,'\\$&');
+  const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',sq=Math.floor(Date.now()/1000),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AvtoTO//RU','CALSCALE:GREGORIAN'];
+  const al=(tr,t)=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+X(t),'TRIGGER:'+tr,'END:VALARM');
+  const t0=new Date();t0.setDate(t0.getDate()+1);
+  const r=G.rem||14;
+  G.cars.forEach(c=>{
+    const n=c.car||'Машина';
+    L.push('BEGIN:VEVENT','UID:km'+c.id+'@autoto','DTSTAMP:'+st,'SEQUENCE:'+sq,'DTSTART:'+D(t0)+'T100000','DTEND:'+D(t0)+'T101500','RRULE:'+(r>=30?'FREQ=MONTHLY':'FREQ=WEEKLY;INTERVAL='+(r/7)),'SUMMARY:'+X('АвтоТО: обновите пробег, '+n));
+    al('PT0M','Обновите пробег: '+n);L.push('END:VEVENT');
+    c.items.forEach(i=>{
+      const d=due(i,c);if(!d)return;const e=new Date(d);e.setDate(e.getDate()+1);
+      L.push('BEGIN:VEVENT','UID:c'+c.id+'i'+i.id+'@autoto','DTSTAMP:'+st,'SEQUENCE:'+sq,'DTSTART;VALUE=DATE:'+D(d),'DTEND;VALUE=DATE:'+D(e),'SUMMARY:'+X(n+': пора менять, '+i.name),'DESCRIPTION:'+X('Срок ориентировочный. Откройте АвтоТО и проверьте.'));
+      al('-P6DT15H','Через неделю, '+n+': '+i.name);al('PT9H','Сегодня срок, '+n+': '+i.name);L.push('END:VEVENT');
+    });
+  });
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function addCal(){
+  if(S.km==null){alert('Сначала укажите текущий пробег');return}
+  const t=ics(),a=document.createElement('a'),ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios)a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);
+  else{a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='autoto.ics';setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+  document.body.appendChild(a);a.click();a.remove();
+  if(!ios)setTimeout(()=>alert('Файл autoto.ics скачан. Откройте его из уведомления о загрузке или из папки «Загрузки» и добавьте события в Google Календарь.'),500);
+}
+const PUSH_URL='',VAPID='';
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const idb=v=>new Promise(ok=>{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const t=r.result.transaction('s','readwrite');t.objectStore('s').put(v,'ev');t.oncomplete=ok};r.onerror=ok});
+function sched(){
+  const E=[],now=Date.now(),T=(d,h)=>{const x=new Date(d);x.setHours(h,0,0,0);return +x};
+  G.cars.forEach(c=>{
+    const n=c.car||'Машина';
+    c.items.forEach(i=>{const d=due(i,c);if(!d)return;[[T(d,9)-7*864e5,'Через неделю срок замены'],[T(d,9),'Пора менять']].forEach(([at,b],k)=>{if(at>now)E.push({id:'c'+c.id+'i'+i.id+k,at,title:'АвтоТО: '+n,body:b+': '+i.name})})});
+    const r=G.rem||14,lh=(c.h||[]).slice(-1)[0],base=lh?+new Date(lh.d):now;
+    for(let k=1;k<=Math.ceil(120/r)+1;k++){const at=T(base+k*r*864e5,10);if(at>now)E.push({id:'c'+c.id+'km'+k,at,title:'АвтоТО: '+n,body:'Обновите пробег в приложении'})}
+  });
+  return E.sort((a,b)=>a.at-b.at);
+}
+async function syncPush(){
+  if(!PUSH_URL||!G.push)return;
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;
+    const E=sched();await idb(E);
+    await fetch(PUSH_URL+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),times:E.map(x=>x.at)})})}catch(e){}
+}
+async function enablePush(){
+  try{
+    if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone){alert('Сначала добавьте приложение на главный экран («Поделиться», затем «На экран Домой») и откройте его оттуда.');return}
+    if(!('PushManager' in window)){alert('Этот браузер не поддерживает уведомления.');return}
+    if(await Notification.requestPermission()!='granted'){alert('Уведомления не разрешены. Разрешите их для АвтоТО в настройках телефона.');return}
+    const reg=await navigator.serviceWorker.ready;
+    if(!(await reg.pushManager.getSubscription()))await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    G.push=1;save();await syncPush();$('#pn').textContent='Уведомления включены';
+  }catch(e){alert('Не удалось включить уведомления: '+e.message)}
+}
+function switchCar(v){
+  if(v=='new'){const c=newCar(G.nid++);G.cars.push(c);G.cur=c.id;S=c;save();render();carSheet();return}
+  G.cur=+v;S=G.cars.find(c=>c.id==G.cur);save();render();
+}
+function delCar(){
+  if(G.cars.length<2||!confirm('Удалить эту машину со всеми записями?'))return;
+  G.cars=G.cars.filter(c=>c.id!=S.id);S=G.cars[0];G.cur=S.id;save();hide();render();
+}
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>${G.cars.length>1?`<button class="del" onclick="delCar()">Удалить эту машину</button>`:''}`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
   b=findB(b)||b;
   const m=$('#cm').value.trim(),y=parseInt($('#cy').value)||'',e=$('#ce').value.trim(),v=$('#v');
   if(y!==''&&(y<1950||y>new Date().getFullYear()+1)){alert('Проверьте год выпуска');return}
-  if(v&&v.value!==''){const k=parseInt(v.value);if(isNaN(k)||k<0){alert('Введите пробег числом, например 148500');return}S.km=k}
+  if(v&&v.value!==''){const k=parseInt(v.value);if(isNaN(k)||k<0){alert('Введите пробег числом, например 148500');return}S.km=k;logKm(k)}
   const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
   S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
-  S.car=[b,m].filter(Boolean).join(' ')+(y?' '+y:'')+(e?', '+e+' л':'');
+  S.car=[b,m].filter(Boolean).join(' ');
   save();hide();render();
 }
-function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}S.km=v;save();hide();render()}
+function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}S.km=v;logKm(v);save();hide();render()}
 function edit(id){
   const i=S.items.find(x=>x.id==id);
   sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
@@ -215,6 +306,7 @@ function addIt(){
 }
 $('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
 $('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});if(PUSH_URL){$('#pn').style.display='block';if(G.push)$('#pn').textContent='Уведомления включены'}}
 render();
 
 </script>
