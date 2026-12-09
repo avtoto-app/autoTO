@@ -228,7 +228,7 @@ function addCal(){
   document.body.appendChild(a);a.click();a.remove();
   if(!ios)setTimeout(()=>alert('Файл autoto.ics скачан. Откройте его из уведомления о загрузке или из папки «Загрузки» и добавьте события в Google Календарь.'),500);
 }
-const PUSH_URL='',VAPID='';
+const PUSH_URL='https://autoto-push.rooslan-st.workers.dev',VAPID='BBxS9vl53SzKTdXK0O9dsKkczWehadgqqxmD1dnA_vlpQk_IVzWyMra-xxQtOyb1di4l4ya89JWdbdr6m6XUo60';
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 const idb=v=>new Promise(ok=>{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const t=r.result.transaction('s','readwrite');t.objectStore('s').put(v,'ev');t.oncomplete=ok};r.onerror=ok});
 function sched(){
