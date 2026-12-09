@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </section>
   <div id="list"></div>
   <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
-  <section class="top" style="margin-top:16px"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены, а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
+  <section class="top" style="margin-top:16px"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены (если расходник не заменён, напоминание повторяется раз в неделю), а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
   <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
   <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и ничего не отправляет на сервер: все записи хранятся только в браузере вашего телефона.</p>
 </main>
@@ -192,13 +192,14 @@ function applyRec(){
 }
 function logKm(v){S.h=S.h||[];const l=S.h[S.h.length-1];if(l&&l.d==today())l.k=v;else S.h.push({d:today(),k:v});S.h=S.h.slice(-60)}
 function perDay(c){const h=c.h||[];if(h.length<2)return 40;const a=h[0],b=h[h.length-1],d=(new Date(b.d)-new Date(a.d))/864e5;return d>=14&&b.k>a.k?Math.max(5,Math.min(300,(b.k-a.k)/d)):40}
-function due(i,c){
+function dueRaw(i,c){
   if(i.lastKm==null||c.km==null)return null;
-  const t=[],now=Date.now();
-  if(i.km)t.push(now+(i.km-(c.km-i.lastKm))/perDay(c)*864e5);
+  const lh=(c.h||[]).slice(-1)[0],base=lh?+new Date(lh.d):Date.now(),t=[];
+  if(i.km)t.push(base+(i.km-(c.km-i.lastKm))/perDay(c)*864e5);
   if(i.mo){const d=new Date(i.lastDate);d.setMonth(d.getMonth()+i.mo);t.push(+d)}
-  return t.length?new Date(Math.max(now+864e5,Math.min(...t))):null;
+  return t.length?new Date(Math.min(...t)):null;
 }
+function due(i,c){const d=dueRaw(i,c);return d&&new Date(Math.max(+d,Date.now()+864e5))}
 function fold(l){const e=new TextEncoder();let o='',c='',n=0;for(const ch of l){const b=e.encode(ch).length;if(n+b>73){o+=c+'\r\n ';c='';n=1}c+=ch;n+=b}return o+c}
 function ics(){
   const z=n=>String(n).padStart(2,'0'),D=d=>d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()),X=t=>t.replace(/[\\;,]/g,'\\$&');
@@ -212,7 +213,7 @@ function ics(){
     al('PT0M','Обновите пробег: '+n);L.push('END:VEVENT');
     c.items.forEach(i=>{
       const d=due(i,c);if(!d)return;const e=new Date(d);e.setDate(e.getDate()+1);
-      L.push('BEGIN:VEVENT','UID:c'+c.id+'i'+i.id+'@autoto','DTSTAMP:'+st,'SEQUENCE:'+sq,'DTSTART;VALUE=DATE:'+D(d),'DTEND;VALUE=DATE:'+D(e),'SUMMARY:'+X(n+': пора менять, '+i.name),'DESCRIPTION:'+X('Срок ориентировочный. Откройте АвтоТО и проверьте.'));
+      L.push('BEGIN:VEVENT','UID:c'+c.id+'i'+i.id+'@autoto','DTSTAMP:'+st,'SEQUENCE:'+sq,'DTSTART;VALUE=DATE:'+D(d),'DTEND;VALUE=DATE:'+D(e),'RRULE:FREQ=WEEKLY;COUNT=12','SUMMARY:'+X(n+': пора менять, '+i.name),'DESCRIPTION:'+X('Срок ориентировочный. Откройте АвтоТО и проверьте.'));
       al('-P6DT15H','Через неделю, '+n+': '+i.name);al('PT9H','Сегодня срок, '+n+': '+i.name);L.push('END:VEVENT');
     });
   });
@@ -234,7 +235,8 @@ function sched(){
   const E=[],now=Date.now(),T=(d,h)=>{const x=new Date(d);x.setHours(h,0,0,0);return +x};
   G.cars.forEach(c=>{
     const n=c.car||'Машина';
-    c.items.forEach(i=>{const d=due(i,c);if(!d)return;[[T(d,9)-7*864e5,'Через неделю срок замены'],[T(d,9),'Пора менять']].forEach(([at,b],k)=>{if(at>now)E.push({id:'c'+c.id+'i'+i.id+k,at,title:'АвтоТО: '+n,body:b+': '+i.name})})});
+    c.items.forEach(i=>{const d=dueRaw(i,c);if(!d)return;const D0=T(d,9);
+      [[D0-7*864e5,'Через неделю срок замены']].concat(Array.from({length:18},(_,k)=>[D0+k*7*864e5,k?'Замена просрочена':'Пора менять'])).forEach(([at,b],k)=>{if(at>now)E.push({id:'c'+c.id+'i'+i.id+'_'+k,at,title:'АвтоТО: '+n,body:b+': '+i.name})})});
     const r=G.rem||14,lh=(c.h||[]).slice(-1)[0],base=lh?+new Date(lh.d):now;
     for(let k=1;k<=Math.ceil(120/r)+1;k++){const at=T(base+k*r*864e5,10);if(at>now)E.push({id:'c'+c.id+'km'+k,at,title:'АвтоТО: '+n,body:'Обновите пробег в приложении'})}
   });
