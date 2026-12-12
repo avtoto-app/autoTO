@@ -289,10 +289,10 @@ function exp(){
   if(G.cars.length>1)h+=`<div class="m2">По всему гаражу: ${rub(sum(G.cars.flatMap(c=>(c.log||[]).filter(x=>!y||x.date.startsWith(y)))))}</div>`;
   if(!y&&ys.length>1)h+='<div class="m2" style="margin-top:6px">'+ys.map(a=>a+': '+rub(sum(L.filter(x=>x.date.startsWith(a))))).join('<br>')+'</div>';
   $('#esum').innerHTML=h;
-  $('#elist').innerHTML=F.length?F.map(x=>`<button class="it" onclick="editLog(${x.id})"><div class="r"><b>${esc(x.name)}</b><b>${x.cost?rub(x.cost):'—'}</b></div><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div></button>`).join(''):'<p class="note">Пока нет записей. Отметьте замену расходника и укажите стоимость.</p>';
+  $('#elist').innerHTML=F.length?F.map(x=>`<button class="it" onclick="editLog(${x.id})"><div class="r"><b>${esc(x.name)}</b><b>${x.cost?rub(x.cost):'—'}</b></div><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div>${x.what?`<div class="m2">${esc(x.what)}</div>`:''}</button>`).join(''):'<p class="note">Пока нет записей. Отметьте замену расходника и укажите стоимость.</p>';
 }
-function editLog(id){const x=S.log.find(e=>e.id==id);sheet(`<h3>${esc(x.name)}</h3><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div><label>Стоимость, ₽ (запчасти и работа)<input id="lc" type="number" inputmode="decimal" value="${x.cost||''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)}
-function saveLog(id){const x=S.log.find(e=>e.id==id);x.cost=Math.max(0,parseFloat($('#lc').value)||0);save();hide();exp()}
+function editLog(id){const x=S.log.find(e=>e.id==id);sheet(`<h3>${esc(x.name)}</h3><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div><label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>Стоимость, ₽ (запчасти и работа)<input id="lc" type="number" inputmode="decimal" value="${x.cost||''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)}
+function saveLog(id){const x=S.log.find(e=>e.id==id);x.cost=Math.max(0,parseFloat($('#lc').value)||0);x.what=($('#lw').value||'').trim();save();hide();exp()}
 function delLog(id){if(confirm('Удалить запись о замене?')){S.log=S.log.filter(e=>e.id!=id);save();hide();exp()}}
 let trip=null;
 function hav(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
@@ -397,15 +397,15 @@ function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Вв�
   S.kmManual=v;S.gpsSince=0;S.km=v;logKm(v);save();hide();render()}
 function edit(id){
   const i=S.items.find(x=>x.id==id);
-  sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><label>Стоимость замены, ₽ (необязательно)<input id="ic" type="number" inputmode="decimal" placeholder="например 3500" value="${((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).cost||''}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
+  sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><label>Стоимость замены, ₽ (необязательно)<input id="ic" type="number" inputmode="decimal" placeholder="например 3500" value="${((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).cost||''}"></label><label>Что поставили (марка, артикул, тип)<input id="iw" autocomplete="off" placeholder="например, Shell Helix 5W-30" value="${esc(((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).what||'')}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label><div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
 }
-function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=S.km}
+function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=Math.round(S.km);$('#ic').value=''}
 function saveIt(id){
   const i=S.items.find(x=>x.id==id),d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
-    const nk=parseInt(k),cost=Math.max(0,parseFloat($('#ic').value)||0);S.log=S.log||[];
+    const nk=parseInt(k),cost=Math.max(0,parseFloat($('#ic').value)||0),what=($('#iw').value||'').trim();S.log=S.log||[];
     const o=S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm),isNew=!o||(new Date(d)-new Date(o.date))/864e5>20||nk>o.km+300;
-    if(isNew)S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost});else{o.date=d;o.km=nk;o.cost=cost}
+    if(isNew)S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost,what});else{o.date=d;o.km=nk;o.cost=cost;o.what=what}
     i.lastDate=d;i.lastKm=nk}
   else if(!d&&k===''){i.lastDate=null;i.lastKm=null}
   else{alert('Заполните и дату, и пробег замены');return}
