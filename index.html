@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="v1">
   <div id="al"></div>
   <section class="top" id="trip" hidden><b>Идёт поездка</b><div id="tk" style="font-size:30px;font-weight:700;margin:6px 0">0.0 км</div><p class="m2">Держите приложение открытым и экран включённым. Считаются участки быстрее 10 км/ч.</p><button class="p" onclick="tripStop(1)">Закончить и добавить к пробегу</button> <button class="s" onclick="tripStop(0)">Отмена</button></section>
-  <section class="top" id="wel" hidden><b>Начните с главного</b><p class="m2">Укажите свою машину и текущий пробег, и приложение покажет, когда пора менять расходники.</p><button class="p" onclick="carSheet()">Указать машину</button></section>
+  <section class="top" id="wel" hidden><b>Начните с главного</b><p class="m2">Укажите свою машину и текущий пробег, и приложение покажет, когда пора менять расходники.</p><button class="p" onclick="carSheet()">Указать машину</button> <button class="s" onclick="restoreSheet()">Восстановить из копии</button></section>
   <section class="top">
     <div>Пробег сейчас</div>
     <div class="od" id="od"></div>
@@ -74,8 +74,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="list"></div>
   <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
   <section class="top" style="margin-top:16px"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены (если расходник не заменён, напоминание повторяется раз в неделю), а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
+  <section class="top"><b>Резервная копия</b><p class="m2">Записи хранятся в браузере телефона. Если очистить данные сайта, они пропадут. Включите облачную копию или сохраняйте файл.</p><button class="p" id="cld" onclick="cloudOn()">Включить облачную копию</button><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" onclick="fileSave()">Сохранить в файл</button><button class="s" style="flex:1" onclick="$('#fi').click()">Загрузить из файла</button></div><button class="s" style="width:100%;margin-top:8px" onclick="restoreSheet()">Восстановить по коду</button><input type="file" id="fi" accept=".json,application/json" hidden onchange="fileLoad(this)"></section>
   <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
-  <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и ничего не отправляет на сервер: все записи хранятся только в браузере вашего телефона.</p>
+  <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и по умолчанию ничего не отправляет на сервер: записи хранятся в браузере вашего телефона. Облачная копия включается только по вашему желанию и хранится в зашифрованном виде.</p>
 </div>
   <div id="v2" hidden>
     <section class="top"><b>Расходы на обслуживание</b><label>Период<select id="ey" onchange="exp()"></select></label><label>Сортировка<select id="es" onchange="exp()"><option value="d">Сначала новые</option><option value="c">Сначала дорогие</option></select></label><div id="esum" style="margin-top:10px"></div></section>
@@ -118,12 +119,13 @@ function pick(k,v){
 }
 let G=null,S=null;
 try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
+const fresh=!G;
 const newCar=id=>({id,car:'',km:null,next:100,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null}))});
 if(G&&G.items){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
 G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ')});
 S=G.cars.find(c=>c.id==G.cur)||G.cars[0];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500)};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}idbSet('data',JSON.stringify(G));clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500);clearTimeout(window._cp);window._cp=setTimeout(cloudPush,3000)};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const mt=r=>r>=1?Math.round(r)+' мес':Math.max(0,Math.round(r*30))+' дн';
 function info(i){
@@ -144,6 +146,7 @@ function render(){
   $('#od').innerHTML=[...s].map(c=>'<span>'+(c==' '?'–':c)+'</span>').join('')+'<em>км</em>';
   const L=S.items.map(i=>({i,f:info(i)})).sort((a,b)=>b.f.p-a.f.p);
   $('#rem').value=G.rem||14;
+  $('#cld').textContent=G.cloud?'Облачная копия включена (показать код)':'Включить облачную копию';
   const lh=(S.h||[]).slice(-1)[0],dy=lh?Math.floor((Date.now()-new Date(lh.d))/864e5):null,nb=L.filter(x=>x.f.c=='bad'||x.f.c=='warn').length,M=[];
   if(S.km!=null&&dy!=null&&dy>=(G.rem||14))M.push(`Пора обновить пробег: последний раз ${dy} дн. назад. <button class="s" style="margin-top:8px" onclick="mileage()">Обновить</button>`);
   if(nb)M.push(`Расходников, которые скоро или уже пора менять: ${nb}.`);
@@ -314,6 +317,65 @@ function tripStop(ok){
   const d=trip.d;trip=null;$('#trip').hidden=true;
   if(ok&&d>=0.1){const add=d*(S.coef||1);S.km=+(S.km+add).toFixed(2);S.gpsSince=(S.gpsSince||0)+d;logKm(S.km);save();render();alert('Добавлено к пробегу: '+add.toFixed(1)+' км')}
 }
+const idbSet=(k,v)=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const t=r.result.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=ok;t.onerror=ok};r.onerror=ok}catch(e){ok()}});
+const idbGet=k=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const q=r.result.transaction('s').objectStore('s').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()};r.onerror=()=>ok()}catch(e){ok()}});
+function adopt(g){
+  if(g&&g.items){const o=g;g={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem}}
+  if(!g||!g.cars||!g.cars.length)return false;
+  G=g;G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ')});S=G.cars.find(c=>c.id==G.cur)||G.cars[0];return true;
+}
+const b64e=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=c=>String(c).replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+async function ckey(code){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('autoto-v1'),iterations:100000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function cid(code){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('id:'+code)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function cloudPush(){
+  if(!G.cloud||!PUSH_URL)return false;
+  try{
+    const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await ckey(G.cloud),new TextEncoder().encode(JSON.stringify({...G,cloud:undefined})));
+    const r=await fetch(PUSH_URL+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:await cid(G.cloud),iv:b64e(iv),data:b64e(new Uint8Array(ct))})});
+    return r.ok&&(await r.text())=='ok';
+  }catch(e){return false}
+}
+async function cloudRestore(code){
+  code=norm(code);if(code.length<16)throw new Error('Код слишком короткий');
+  const r=await fetch(PUSH_URL+'/backup?id='+await cid(code));
+  if(!r.ok)throw new Error('копия по этому коду не найдена');
+  const j=await r.json(),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(j.iv)},await ckey(code),b64d(j.data));
+  const g=JSON.parse(new TextDecoder().decode(pt));
+  if(!adopt(g))throw new Error('неверный формат копии');
+  G.cloud=code;G.push=0;save();
+}
+function codeSheet(){const c=G.cloud.match(/.{4}/g).join('-');sheet(`<h3>Код восстановления</h3><div style="font:700 22px ui-monospace,Menlo,monospace;margin:10px 0;word-break:break-all">${c}</div><p class="m2">Запишите код или сохраните его в надёжном месте. Без него копию не восстановить, а на сервере он не хранится. Если очистите данные браузера, нажмите «Восстановить по коду» и введите его.</p><div class="bt"><button class="p" onclick="hide()">Готово</button></div>`)}
+async function cloudOn(){
+  if(G.cloud){codeSheet();return}
+  if(!PUSH_URL){alert('Сервер не подключён');return}
+  if(!confirm('Копия будет храниться на сервере в зашифрованном виде: прочитать её можно только по коду восстановления, который вы получите сейчас. Включить?'))return;
+  const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  G.cloud=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>AL[b%32]).join('');
+  if(!(await cloudPush())){G.cloud=null;alert('Не удалось сохранить копию на сервере. Проверьте интернет и что сервер на Cloudflare обновлён.');return}
+  save();render();codeSheet();
+}
+function restoreSheet(){sheet(`<h3>Восстановить по коду</h3><label>Код восстановления<input id="rc" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="bt"><button class="p" onclick="doRestore()">Восстановить</button><button class="s" onclick="hide()">Отмена</button></div>`)}
+async function doRestore(){
+  if(!confirm('Текущие данные на этом телефоне будут заменены данными из копии. Продолжить?'))return;
+  try{await cloudRestore($('#rc').value);hide();render();alert('Данные восстановлены.')}catch(e){alert('Не удалось восстановить: '+e.message)}
+}
+async function fileSave(){
+  const f=new File([JSON.stringify({...G,cloud:undefined},null,1)],'autoto-backup-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Копия АвтоТО'});return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+}
+function fileLoad(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const g=JSON.parse(r.result),cl=G.cloud;
+    if(!confirm('Заменить текущие данные данными из файла?'))return;
+    if(!adopt(g)){alert('Это не файл копии АвтоТО.');return}
+    G.cloud=cl;G.push=0;save();render();alert('Данные загружены.');
+  }catch(e){alert('Не удалось прочитать файл.')}};
+  r.readAsText(f);inp.value='';
+}
 function carSheet(){
   loadCars(()=>{});
   sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>${G.cars.length>1?`<button class="del" onclick="delCar()">Удалить эту машину</button>`:''}`);
@@ -361,6 +423,8 @@ function addIt(){
 }
 $('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
 $('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
+try{navigator.storage.persist()}catch(e){}
+if(fresh)idbGet('data').then(d=>{try{if(d&&adopt(JSON.parse(d))){save();render();alert('Данные восстановлены из копии на этом телефоне.')}}catch(e){}});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});if(PUSH_URL){$('#pn').style.display='block';if(G.push)$('#pn').textContent='Уведомления включены'}}
 render();
 
