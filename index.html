@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="АвтоТО">
-<meta name="theme-color" content="#1b4f8f">
+<meta name="theme-color" content="#1c1c1e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
-:root{--bg:#e8edf1;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#d3dbe2;--acc:#1b4f8f;--on:#fff;--ok:#2a8a55;--warn:#c98400;--bad:#cf3a2c;--od:#10161c;--odt:#f2f5f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1419;--card:#18212a;--ink:#e8eef3;--mut:#93a1ae;--line:#2a3743;--acc:#6aa5ee;--on:#0e1419;--ok:#4cc386;--warn:#e8b13a;--bad:#f06a5c;--od:#070b0e;--odt:#f2f5f7;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1419;--card:#18212a;--ink:#e8eef3;--mut:#93a1ae;--line:#2a3743;--acc:#6aa5ee;--on:#0e1419;--ok:#4cc386;--warn:#e8b13a;--bad:#f06a5c;--od:#070b0e;--odt:#f2f5f7;color-scheme:dark}
+:root{--bg:#1c1c1e;--card:#2c2c2e;--ink:#fff;--mut:#98989f;--line:#3a3a3c;--acc:#0a84ff;--on:#fff;--ok:#30d158;--warn:#ffd60a;--bad:#ff453a;--od:#000;--odt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#6c6c70;--line:#d1d1d6;--acc:#007aff;--ok:#248a3d;--warn:#b25000;--bad:#d70015;--od:#1c1c1e;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#6c6c70;--line:#d1d1d6;--acc:#007aff;--ok:#248a3d;--warn:#b25000;--bad:#d70015;--od:#1c1c1e;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .tabs{display:flex;gap:6px;margin:0 0 14px}.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600}.tabs button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -53,36 +53,67 @@ input,select{display:block;width:100%;min-width:0;min-height:46px;margin-top:4px
 .opt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px;font-size:16px}
 .opt span{color:var(--mut)}
 select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8'><path d='M1 1l6 6 6-6' fill='none' stroke='%238a96a2' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.bar{display:flex;justify-content:space-between;margin-bottom:4px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+.rb.blue{background:var(--acc);color:#fff}
+.hero{text-align:center;cursor:pointer;margin:6px 0 8px}
+.brand{color:var(--mut);letter-spacing:.1em;font-size:15px;min-height:20px}
+h1{font-size:clamp(36px,13vw,64px);line-height:1.05;margin:2px 0 0;letter-spacing:-.02em;word-break:break-word}
+.carimg{width:88%;max-width:340px;color:var(--line);margin-top:6px}
+.acts{display:flex;justify-content:space-around;margin:14px 0 24px}
+.acts button{background:none;border:0;color:var(--ink);font-weight:600;font-size:15px;width:31%;display:flex;flex-direction:column;align-items:center;gap:8px;line-height:1.2;padding:0}
+.ci{width:68px;height:68px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center}
+.ci.w{background:var(--ink);color:var(--bg)}
+.sh2 h2,.pt{font-size:28px;margin:0 0 12px}
+.top{border:0;border-radius:22px;padding:16px}
+.card{cursor:pointer}
+.ch{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:8px;font-weight:600}
+.big{font-size:34px;font-weight:700}
+.rw{display:flex;justify-content:space-between;align-items:center;padding:7px 0}
+.it{border-radius:18px;border:0;border-left:5px solid var(--line)}
+#sh{border-radius:26px 26px 0 0}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:18px}
+.gc{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:24px;padding:18px;margin-bottom:12px}
+.gc.sel{border-color:var(--acc)}
+.gt{font-size:26px;font-weight:700}
+main{padding-bottom:130px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.4);border-radius:34px;padding:6px;z-index:4}
+.nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:28px;font-size:11px;min-width:74px}
+.nav button.on{background:rgba(120,120,128,.3);color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-  <select id="gs" onchange="switchCar(this.value)" aria-label="Гараж" style="margin:0 0 10px"></select>
-  <h1 id="car" onclick="carSheet()" style="cursor:pointer"></h1>
-  <p class="sub">Нажмите на название, чтобы поменять машину</p>
-  <div class="tabs"><button id="t1" class="on" onclick="tab(1)">Расходники</button><button id="t2" onclick="tab(2)">Расходы</button></div>
-  <div id="v1">
+<div id="v0">
+  <div class="bar"><button class="rb" onclick="garage()" aria-label="Гараж" data-ic="garage"></button><button class="rb" onclick="tab(3)" aria-label="Ещё" data-ic="more"></button></div>
+  <div class="hero" onclick="carSheet()"><div class="brand" id="brand"></div><h1 id="car"></h1><svg class="carimg" viewBox="0 0 300 110" aria-hidden="true"><path fill="currentColor" d="M10 84c0-7 4-11 11-12l34-7 30-24c5-4 9-6 16-6h56c9 0 16 3 22 9l24 19 40 8c9 2 13 7 13 14v7c0 4-3 7-7 7H10z"/><circle cx="82" cy="92" r="17" fill="var(--bg)" stroke="currentColor" stroke-width="6"/><circle cx="224" cy="92" r="17" fill="var(--bg)" stroke="currentColor" stroke-width="6"/></svg></div>
   <div id="al"></div>
   <section class="top" id="trip" hidden><b>Идёт поездка</b><div id="tk" style="font-size:30px;font-weight:700;margin:6px 0">0.0 км</div><p class="m2">Держите приложение открытым и экран включённым. Считаются участки быстрее 10 км/ч.</p><button class="p" onclick="tripStop(1)">Закончить и добавить к пробегу</button> <button class="s" onclick="tripStop(0)">Отмена</button></section>
   <section class="top" id="wel" hidden><b>Начните с главного</b><p class="m2">Укажите свою машину и текущий пробег, и приложение покажет, когда пора менять расходники.</p><button class="p" onclick="carSheet()">Указать машину</button> <button class="s" onclick="restoreSheet()">Восстановить из копии</button></section>
-  <section class="top">
-    <div>Пробег сейчас</div>
-    <div class="od" id="od"></div>
-    <button class="p" onclick="mileage()">Обновить пробег</button> <button class="s" onclick="tripStart()">Режим поездки</button>
-  </section>
-  <div id="list"></div>
-  <button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button>
-  <section class="top" style="margin-top:16px"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены (если расходник не заменён, напоминание повторяется раз в неделю), а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
-  <section class="top"><b>Резервная копия</b><p class="m2">Записи хранятся в браузере телефона. Если очистить данные сайта, они пропадут. Включите облачную копию или сохраняйте файл.</p><button class="p" id="cld" onclick="cloudOn()">Включить облачную копию</button><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" onclick="fileSave()">Сохранить в файл</button><button class="s" style="flex:1" onclick="$('#fi').click()">Загрузить из файла</button></div><button class="s" style="width:100%;margin-top:8px" onclick="restoreSheet()">Восстановить по коду</button><input type="file" id="fi" accept=".json,application/json" hidden onchange="fileLoad(this)"></section>
-  <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
-  <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и по умолчанию ничего не отправляет на сервер: записи хранятся в браузере вашего телефона. Облачная копия включается только по вашему желанию и хранится в зашифрованном виде.</p>
+  <div class="acts"><button onclick="pickItem()"><span class="ci w" data-ic="plus"></span>Добавить замену</button><button onclick="mileage()"><span class="ci" data-ic="gauge"></span>Уточнить пробег</button><button onclick="tripStart()"><span class="ci" data-ic="nav"></span>Поездка</button></div>
+  <div class="sh2"><h2>Статистика</h2></div>
+  <section class="top card" onclick="mileage()"><div class="ch"><span>Пробег</span></div><div class="od" id="od"></div></section>
+  <section class="top card" onclick="tab(2)"><div class="ch"><span>Траты</span><span>›</span></div><div id="hx"></div></section>
+  <section class="top card" onclick="tab(1)"><div class="ch"><span>Напоминания</span><span>›</span></div><div id="hr"></div></section>
 </div>
+<div id="v1" hidden><h2 class="pt">Расходники</h2><div id="list"></div><button class="s" style="width:100%" onclick="addSheet()">Добавить расходник</button></div>
   <div id="v2" hidden>
     <section class="top"><b>Расходы на обслуживание</b><label>Период<select id="ey" onchange="exp()"></select></label><label>Сортировка<select id="es" onchange="exp()"><option value="d">Сначала новые</option><option value="c">Сначала дорогие</option></select></label><div id="esum" style="margin-top:10px"></div></section>
     <div id="elist"></div>
   </div>
+
+<div id="v3" hidden>
+  <h2 class="pt">Ещё</h2>
+  <section class="top" id="auto" hidden><b>Автоматический пробег</b><p class="m2" id="autot"></p><button class="p" id="autob" onclick="autoToggle()"></button></section>
+  <section class="top"><b>Напоминания</b><p class="m2">Уведомления придут от Календаря телефона: за неделю и в день срока замены (если расходник не заменён, напоминание повторяется раз в неделю), а также с просьбой обновить пробег. После новых замен или обновления пробега нажмите кнопку ещё раз.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления (на сервер уходят только даты)</button></section>
+  <section class="top"><b>Резервная копия</b><p class="m2">Записи хранятся в браузере телефона. Если очистить данные сайта, они пропадут. Включите облачную копию или сохраняйте файл.</p><button class="p" id="cld" onclick="cloudOn()">Включить облачную копию</button><div style="display:flex;gap:8px;margin-top:8px"><button class="s" style="flex:1" onclick="fileSave()">Сохранить в файл</button><button class="s" style="flex:1" onclick="$('#fi').click()">Загрузить из файла</button></div><button class="s" style="width:100%;margin-top:8px" onclick="restoreSheet()">Восстановить по коду</button><input type="file" id="fi" accept=".json,application/json" hidden onchange="fileLoad(this)"></section>
+  <p class="note">Интервалы ориентировочные, подбираются по параметрам вашей машины (топливо, коробка, привод ГРМ, возраст, условия езды) и носят рекомендательный характер. Сверьте их с сервисной книжкой, лишнее удалите, недостающее добавьте. Данные хранятся только в браузере этого телефона.</p>
+  <p class="note"><b>О приложении.</b> Бесплатный личный журнал обслуживания автомобиля. Работает без регистрации и входа и по умолчанию ничего не отправляет на сервер: записи хранятся в браузере вашего телефона. Облачная копия включается только по вашему желанию и хранится в зашифрованном виде.</p>
+
+</div>
 </main>
+<nav class="nav"><button id="n0" class="on" onclick="tab(0)"><i data-ic="car"></i><span>Главная</span></button><button id="n1" onclick="tab(1)"><i data-ic="wrench"></i><span>Расходники</span></button><button id="n2" onclick="tab(2)"><i data-ic="dollar"></i><span>Расходы</span></button><button id="n3" onclick="tab(3)"><i data-ic="more"></i><span>Ещё</span></button></nav>
 <div id="ov"><div id="sh"></div></div>
 <script>
 const DEF=[["Моторное масло",10000,12],["Масляный фильтр",10000,12],["Воздушный фильтр",30000,24],["Салонный фильтр",15000,12],["Свечи зажигания",30000,36],["Топливный фильтр",60000,48],["Тормозная жидкость",30000,24],["Антифриз",40000,24],["Колодки передние",30000,0],["Колодки задние",50000,0],["Тормозные диски",80000,0],["Приводной ремень",60000,48],["Масло АКПП (частично)",60000,48],["Масло МКПП",90000,72],["Стойки стабилизатора",40000,0],["Амортизаторы",80000,0],["Аккумулятор",0,60],["Щётки стеклоочистителя",0,12],["Цепь ГРМ (проверка)",150000,0]];
@@ -139,14 +170,19 @@ function info(i){
   return{c:p>=1?'bad':p>=.85?'warn':'ok',p,t:t.join(', ')};
 }
 function render(){
-  $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
-  $('#car').textContent=S.car||'Моя машина';
+  $('#brand').textContent=(S.brand||'').toUpperCase();$('#car').textContent=S.model||S.car||'Моя машина';
   $('#wel').hidden=!!(S.car&&S.km!=null);
   const s=S.km==null?'      ':String(Math.min(Math.round(S.km),999999)).padStart(6,'0');
   $('#od').innerHTML=[...s].map(c=>'<span>'+(c==' '?'–':c)+'</span>').join('')+'<em>км</em>';
   const L=S.items.map(i=>({i,f:info(i)})).sort((a,b)=>b.f.p-a.f.p);
   $('#rem').value=G.rem||14;
+  const ym=today().slice(0,7),MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  $('#hx').innerHTML=`<div class="m2">За ${MON[+ym.slice(5)-1]}</div><div class="big">${rub(mtc(S))}</div>`;
+  const U=L.filter(x=>x.f.p>=0).slice(0,3);
+  $('#hr').innerHTML=U.length?U.map(x=>`<div class="rw"><span>${esc(x.i.name)}</span><span class="b ${x.f.c}">${{ok:'Норма',warn:'Скоро',bad:'Пора',na:'Осмотр'}[x.f.c]}</span></div>`).join(''):'<div class="m2">Отметьте замены расходников, и здесь появятся ближайшие сроки.</div>';
   $('#cld').textContent=G.cloud?'Облачная копия включена (показать код)':'Включить облачную копию';
+  $('#auto').hidden=!NATIVE;
+  if(NATIVE){const ac=G.cars.find(x=>x.id==G.autoCar);$('#autot').textContent=G.autoOn?'Включён для машины «'+(ac&&ac.car||'без названия')+'». Километры добавляются сами, когда вы едете быстрее 10 км/ч, в том числе при выключенном экране.':'Выключен. Включите, и приложение будет само считать пробег в поездках, даже при выключенном экране.';$('#autob').textContent=G.autoOn?'Выключить':'Включить для этой машины'}
   const lh=(S.h||[]).slice(-1)[0],dy=lh?Math.floor((Date.now()-new Date(lh.d))/864e5):null,nb=L.filter(x=>x.f.c=='bad'||x.f.c=='warn').length,M=[];
   if(S.km!=null&&dy!=null&&dy>=(G.rem||14))M.push(`Пора обновить пробег: последний раз ${dy} дн. назад. <button class="s" style="margin-top:8px" onclick="mileage()">Обновить</button>`);
   if(nb)M.push(`Расходников, которые скоро или уже пора менять: ${nb}.`);
@@ -202,7 +238,7 @@ function applyRec(){
   L.forEach(r=>{const i=S.items.find(x=>x.name==r.name);if(i){i.km=r.km;i.mo=r.mo;i.why=r.why;i.auto=1}else S.items.push({id:S.next++,name:r.name,km:r.km,mo:r.mo,why:r.why,auto:1,lastKm:null,lastDate:null})});
   S.items=S.items.filter(i=>names.has(i.name)||i.lastKm!=null||!(i.auto||DEFN.has(i.name)));
 }
-function logKm(v){S.h=S.h||[];const l=S.h[S.h.length-1];if(l&&l.d==today())l.k=v;else S.h.push({d:today(),k:v});S.h=S.h.slice(-60)}
+function logKm(v,c=S){c.h=c.h||[];const l=c.h[c.h.length-1];if(l&&l.d==today())l.k=v;else c.h.push({d:today(),k:v});c.h=c.h.slice(-60)}
 function perDay(c){const h=c.h||[];if(h.length<2)return 40;const a=h[0],b=h[h.length-1],d=(new Date(b.d)-new Date(a.d))/864e5;return d>=14&&b.k>a.k?Math.max(5,Math.min(300,(b.k-a.k)/d)):40}
 function dueRaw(i,c){
   if(i.lastKm==null||c.km==null)return null;
@@ -278,7 +314,7 @@ function delCar(){
   if(G.cars.length<2||!confirm('Удалить эту машину со всеми записями?'))return;
   G.cars=G.cars.filter(c=>c.id!=S.id);S=G.cars[0];G.cur=S.id;save();hide();render();
 }
-function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)exp()}
+function tab(n){[0,1,2,3].forEach(i=>{$('#v'+i).hidden=i!=n;$('#n'+i).classList.toggle('on',i==n)});if(n==2)exp();window.scrollTo(0,0)}
 const rub=n=>fmt(n)+' ₽';
 function exp(){
   const L=S.log||[],sel=$('#ey'),cur=sel.value,ys=[...new Set(L.map(x=>x.date.slice(0,4)))].sort().reverse();
@@ -378,6 +414,37 @@ function fileLoad(inp){
 }
 const GEN={'Моторное масло':'моторного масла','Масляный фильтр':'масляного фильтра','Воздушный фильтр':'воздушного фильтра','Салонный фильтр':'салонного фильтра','Свечи зажигания':'свечей зажигания','Топливный фильтр':'топливного фильтра','Тормозная жидкость':'тормозной жидкости','Антифриз':'антифриза','Ремень ГРМ с роликами':'ремня ГРМ с роликами','Цепь ГРМ (проверка)':'проверки цепи ГРМ','ГРМ: ремень или цепь (уточнить)':'замены ГРМ','Приводной ремень':'приводного ремня','Колодки передние':'передних колодок','Колодки задние':'задних колодок','Тормозные диски':'тормозных дисков','Масло МКПП':'масла МКПП','Масло АКПП (частично)':'масла АКПП','Масло вариатора':'масла вариатора','Масло роботизированной КПП':'масла роботизированной КПП','Масло раздатки и заднего моста':'масла раздатки и заднего моста','Стойки стабилизатора':'стоек стабилизатора','Амортизаторы':'амортизаторов','Шаровые опоры, рычаги, сайлентблоки: осмотр':'осмотра шаровых опор, рычагов и сайлентблоков','Патрубки, шланги и сальники: осмотр':'осмотра патрубков, шлангов и сальников','Ступичные подшипники: осмотр':'осмотра ступичных подшипников','Аккумулятор':'аккумулятора','Щётки стеклоочистителя':'щёток стеклоочистителя'};
 const costLabel=(n,g)=>GEN[n]?'Стоимость '+GEN[n]:g?'Стоимость '+g:'Стоимость замены ('+n+')';
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+let bgId=null,bgLast=null,bgSaved=0;
+async function autoStart(){
+  const BG=Capacitor.registerPlugin('BackgroundGeolocation');bgLast=null;
+  bgId=await BG.addWatcher({backgroundMessage:'АвтоТО считает пробег поездки',backgroundTitle:'Автоматический пробег',requestPermissions:true,stale:false,distanceFilter:15},(l,err)=>{
+    if(err){if(err.code=='NOT_AUTHORIZED')alert('Разрешите геолокацию «Всегда» для АвтоТО в настройках телефона.');return}
+    if(!l||l.accuracy>30)return;
+    const c=G.cars.find(x=>x.id==G.autoCar),t=l.time||Date.now();if(!c||c.km==null)return;
+    if(bgLast){
+      const dt=(t-bgLast.t)/1000,dk=hav(bgLast.la,bgLast.lo,l.latitude,l.longitude),v=l.speed!=null&&l.speed>=0?l.speed*3.6:dk/dt*3600;
+      if(dt>0&&dt<180&&v>=10&&v<250){c.km=+(c.km+dk*(c.coef||1)).toFixed(3);c.gpsSince=(c.gpsSince||0)+dk;logKm(c.km,c);if(Date.now()-bgSaved>60000){bgSaved=Date.now();save();render()}}
+    }
+    bgLast={la:l.latitude,lo:l.longitude,t};
+  });
+}
+async function autoToggle(){
+  if(!NATIVE)return;
+  if(G.autoOn){G.autoOn=0;try{await Capacitor.registerPlugin('BackgroundGeolocation').removeWatcher({id:bgId})}catch(e){}bgId=null;save();render();return}
+  if(S.km==null){alert('Сначала укажите текущий пробег');return}
+  G.autoCar=S.id;G.autoOn=1;save();
+  try{await autoStart()}catch(e){G.autoOn=0;save();alert('Не удалось включить: '+e.message)}
+  render();
+}
+const sv=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={x:sv('<path d="M18 6L6 18M6 6l12 12"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),garage:sv('<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 21v-7h8v7"/>'),more:sv('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),car:sv('<path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="19" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/>'),wrench:sv('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>'),dollar:sv('<path d="M12 2v20M17 6.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6.5"/>'),gauge:sv('<path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 14l4-4"/>'),nav:sv('<path d="M3 11l19-9-9 19-2-8z"/>')};
+const mtc=c=>(c.log||[]).filter(x=>x.date.startsWith(today().slice(0,7))).reduce((t,x)=>t+(x.cost||0),0);
+function garage(){
+  sheet(`<div class="gh"><button class="rb" onclick="hide()" aria-label="Закрыть">${IC.x}</button><b>Гараж</b><button class="rb blue" onclick="hide();switchCar('new')" aria-label="Добавить машину">${IC.plus}</button></div>`+G.cars.map(c=>`<button class="gc${c.id==S.id?' sel':''}" onclick="hide();switchCar(${c.id})"><div class="m2">${esc(c.brand||'')}</div><div class="gt">${esc(c.model||c.car||'Новая машина')}</div><div class="m2" style="margin-top:14px">${c.km==null?'пробег не указан':fmt(c.km)+' км'}</div><div class="m2">${rub(mtc(c))} за месяц</div></button>`).join(''));
+}
+function pickItem(){sheet('<h3>Что заменили?</h3>'+S.items.map(i=>`<button class="it" onclick="edit(${i.id})"><b>${esc(i.name)}</b></button>`).join('')+'<button class="s" style="width:100%" onclick="hide();addSheet()">Другой расходник</button>')}
+document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=IC[e.dataset.ic]});
 function carSheet(){
   loadCars(()=>{});
   sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>${G.cars.length>1?`<button class="del" onclick="delCar()">Удалить эту машину</button>`:''}`);
@@ -426,9 +493,10 @@ function addIt(){
 }
 $('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
 $('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
+if(NATIVE&&G.autoOn)autoStart().catch(()=>{G.autoOn=0;save()});
 try{navigator.storage.persist()}catch(e){}
 if(fresh)idbGet('data').then(d=>{try{if(d&&adopt(JSON.parse(d))){save();render();alert('Данные восстановлены из копии на этом телефоне.')}}catch(e){}});
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});if(PUSH_URL){$('#pn').style.display='block';if(G.push)$('#pn').textContent='Уведомления включены'}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});if(PUSH_URL&&!NATIVE){$('#pn').style.display='block';if(G.push)$('#pn').textContent='Уведомления включены'}}
 render();
 
 </script>
