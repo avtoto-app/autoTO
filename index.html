@@ -304,13 +304,104 @@ function chooseGarageCar(id){
 function addGarageCar(){
   const c=newCar(G.nid++);G.cars.push(c);G.cur=c.id;S=c;save();render();carSheet();
 }
+// Manufacturer marks: filippofilip95/car-logos-dataset v2.8.0. Trademarks belong to their owners.
 const BRAND_LOGO_SLUGS={
-  Lada:'lada',Kia:'kia',Hyundai:'hyundai',Toyota:'toyota',Volkswagen:'volkswagen',Skoda:'skoda',Renault:'renault',Nissan:'nissan',Chevrolet:'chevrolet',Ford:'ford',Mazda:'mazda',Mitsubishi:'mitsubishi',Honda:'honda',Suzuki:'suzuki',Subaru:'subaru',Opel:'opel',Peugeot:'peugeot',Citroen:'citroen',BMW:'bmw','Mercedes-Benz':'mercedes-benz',Audi:'audi',Lexus:'lexus',Volvo:'volvo',Geely:'geely','Land Rover':'land-rover',Porsche:'porsche',Infiniti:'infiniti',Fiat:'fiat',Mini:'mini',Jeep:'jeep',BYD:'byd',Acura:'acura','Alfa Romeo':'alfa-romeo','Aston Martin':'aston-martin',Bentley:'bentley',Buick:'buick',Cadillac:'cadillac',Chrysler:'chrysler',Dacia:'dacia',Daihatsu:'daihatsu',Dodge:'dodge',DS:'ds',FAW:'faw',Ferrari:'ferrari',Genesis:'genesis',GMC:'gmc',Hummer:'hummer',Isuzu:'isuzu',Jaguar:'jaguar',Jetour:'jetour',Lamborghini:'lamborghini',Lincoln:'lincoln',Maserati:'maserati',Seat:'seat',Tesla:'tesla'
+  "Lada":"lada",
+  "Kia":"kia",
+  "Hyundai":"hyundai",
+  "Toyota":"toyota",
+  "Volkswagen":"volkswagen",
+  "Skoda":"skoda",
+  "Renault":"renault",
+  "Nissan":"nissan",
+  "Chevrolet":"chevrolet",
+  "Ford":"ford",
+  "Mazda":"mazda",
+  "Mitsubishi":"mitsubishi",
+  "Honda":"honda",
+  "Suzuki":"suzuki",
+  "Subaru":"subaru",
+  "Opel":"opel",
+  "Peugeot":"peugeot",
+  "Citroen":"citroen",
+  "BMW":"bmw",
+  "Mercedes-Benz":"mercedes-benz",
+  "Audi":"audi",
+  "Lexus":"lexus",
+  "Volvo":"volvo",
+  "Geely":"geely",
+  "Chery":"chery",
+  "Haval":"haval",
+  "Great Wall":"great-wall",
+  "UAZ":"uaz",
+  "GAZ":"gaz",
+  "Daewoo":"daewoo",
+  "Datsun":"datsun",
+  "Land Rover":"land-rover",
+  "Porsche":"porsche",
+  "Infiniti":"infiniti",
+  "SsangYong":"ssangyong",
+  "Fiat":"fiat",
+  "Mini":"mini",
+  "Jeep":"jeep",
+  "Changan":"changan",
+  "Exeed":"exeed",
+  "Omoda":"omoda",
+  "JAC":"jac",
+  "BYD":"byd",
+  "Tank":"tank",
+  "Lifan":"lifan",
+  "Acura":"acura",
+  "Alfa Romeo":"alfa-romeo",
+  "Aston Martin":"aston-martin",
+  "Aurus":"aurus",
+  "Bentley":"bentley",
+  "Brilliance":"brilliance",
+  "Buick":"buick",
+  "Cadillac":"cadillac",
+  "Chrysler":"chrysler",
+  "Dacia":"dacia",
+  "Daihatsu":"daihatsu",
+  "Dodge":"dodge",
+  "Dongfeng":"dongfeng",
+  "DS":"ds",
+  "FAW":"faw",
+  "Ferrari":"ferrari",
+  "Foton":"foton",
+  "Genesis":"genesis",
+  "GMC":"gmc",
+  "Haima":"haima",
+  "Hongqi":"hongqi",
+  "Hummer":"hummer",
+  "Isuzu":"isuzu",
+  "Iveco":"iveco",
+  "Jaguar":"jaguar",
+  "Jetour":"jetour",
+  "Kaiyi":"kaiyi",
+  "Lamborghini":"lamborghini",
+  "Lancia":"lancia",
+  "Li Auto":"li-auto",
+  "Lincoln":"lincoln",
+  "Lynk & Co":"lynk-and-co",
+  "Maserati":"maserati",
+  "Maybach":"maybach",
+  "MG":"mg",
+  "NIO":"nio",
+  "Pontiac":"pontiac",
+  "Rolls-Royce":"rolls-royce",
+  "Rover":"rover",
+  "Saab":"saab",
+  "Seat":"seat",
+  "Smart":"smart",
+  "Tesla":"tesla",
+  "Voyah":"voyah",
+  "Wey":"wey",
+  "XPeng":"xpeng",
+  "ZAZ":"zaz",
+  "Zeekr":"zeekr",
+  "Zotye":"zotye",
+  "GAC":"gac-group"
 };
-const CARDOG_LOGO_NAMES={'Land Rover':'Landrover','Mercedes-Benz':'MB','Rolls-Royce':'Rolls Royce'};
-const CARDOG_LOGO_BRANDS=new Set(['Acura','Alfa Romeo','Aston Martin','Audi','BMW','BYD','Bentley','Buick','Cadillac','Chevrolet','Chrysler','Dodge','Ferrari','Fiat','Ford','GMC','Genesis','Honda','Hummer','Hyundai','Infiniti','Jaguar','Jeep','Kia','Lamborghini','Land Rover','Lexus','Lincoln','Maserati','Mazda','Mini','Mitsubishi','Nissan','Porsche','Subaru','Tesla','Toyota','Volkswagen','Volvo']);
-const CARDOG_LOGO_REV='05c4001e83a09a189721a0851546291f71f7e31c';
-const VEHICLE_LOGO_REV='3f0929e70e0a9a2a502063edc4b3e5c0146cba74';
 function renderBrandLogo(brand){
   const el=$('#heroBrand');
   el.replaceChildren();
@@ -318,15 +409,8 @@ function renderBrandLogo(brand){
   const slug=BRAND_LOGO_SLUGS[brand];
   if(!slug){el.textContent=brand;return}
   const img=document.createElement('img');
-  img.alt=brand;
-  if(CARDOG_LOGO_BRANDS.has(brand)){
-    const name=CARDOG_LOGO_NAMES[brand]||brand;
-    img.src='https://raw.githubusercontent.com/cardog-ai/icons/'+CARDOG_LOGO_REV+'/core/optimized/'+encodeURIComponent(name+' Logo Dark.svg').replace(/%2F/g,'/');
-    img.dataset.logoSource='cardog';
-  }else{
-    img.src='https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@'+VEHICLE_LOGO_REV+'/'+slug+'-logo.svg';
-    img.dataset.logoSource='vehiclespecs';
-  }
+  img.alt=brand+' — логотип';
+  img.src='https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png';
   img.addEventListener('error',()=>{el.textContent=brand},{once:true});
   el.appendChild(img);
 }
