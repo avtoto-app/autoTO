@@ -151,7 +151,7 @@
       ['manifest.webmanifest', 'Манифест приложения', false],
       ['icon-192.png', 'Иконка 192 px', false],
       ['icon-512.png', 'Иконка 512 px', false],
-      ['images/car-cover.svg', 'Заглушка автомобиля', true]
+      ['images/car-cover.png', 'Заглушка автомобиля', true]
     ];
     const files = await Promise.all(checks.map(async function (entry) {
       const result = await checkFile(entry[0], entry[2]);
