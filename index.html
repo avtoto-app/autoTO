@@ -44,7 +44,7 @@ h3{margin:0 0 8px;font-size:19px}
 .hero.kia-cerato .hero-carname{z-index:1;font-size:clamp(66px,15.5vw,116px);font-weight:900;letter-spacing:-.085em;line-height:.84;color:#f4f6f8;text-shadow:0 3px 22px #000b;isolation:isolate}
 .hero.kia-cerato .hero-carname:after{content:attr(data-model);position:absolute;inset:0;z-index:3;display:block;color:#f7f8fa;clip-path:inset(48% 0 0);pointer-events:none;text-shadow:0 4px 18px #000c}
 .hero.kia-cerato .hero-visual{z-index:2;top:82px;width:min(116%,790px);height:270px}
-.hero.kia-cerato .hero-visual img{mix-blend-mode:screen;filter:drop-shadow(0 22px 28px #000b)}
+.hero.kia-cerato .hero-visual img{mix-blend-mode:normal;filter:drop-shadow(0 18px 22px #0009) brightness(1.025) contrast(1.025)}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
@@ -168,7 +168,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       <div class="hero-brand" id="heroBrand"></div>
       <div class="hero-carname" id="car" onclick="carSheet()">ВЫБЕРИТЕ МОДЕЛЬ</div>
       <div class="hero-visual">
-        <img src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином">
+        <img id="heroCarImage" src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином" onerror="this.onerror=null;this.src=\'images/car-cover.png\'">
       </div>
       <div class="hero-info">
         <div class="hero-meta" id="heroMeta">Нажмите на название, чтобы изменить автомобиль</div>
@@ -431,6 +431,11 @@ function renderBrandLogo(brand){
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
   renderBrandLogo(S.brand);
+  const isKiaCerato=String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato';
+  const heroCarImage=$('#heroCarImage');
+  heroCarImage.src=isKiaCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
+  heroCarImage.alt=isKiaCerato?'Kia Cerato II 2012 — автомобиль без фона':'Автомобиль, полностью накрытый чёрным сатином';
+  heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png'};
   const modelName=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
