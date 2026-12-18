@@ -391,6 +391,8 @@ const BRAND_LOGO_SLUGS={
   "Rolls-Royce":"rolls-royce",
   "Rover":"rover",
   "Saab":"saab",
+  "Samsung":"renault-samsung",
+  "SWM":"swm",
   "Seat":"seat",
   "Smart":"smart",
   "Tesla":"tesla",
@@ -402,6 +404,9 @@ const BRAND_LOGO_SLUGS={
   "Zotye":"zotye",
   "GAC":"gac-group"
 };
+const BRAND_LOGO_URLS={
+  "SWM":"https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@3f0929e70e0a9a2a502063edc4b3e5c0146cba74/swm-logo.png"
+};
 function renderBrandLogo(brand){
   const el=$('#heroBrand');
   el.replaceChildren();
@@ -410,7 +415,7 @@ function renderBrandLogo(brand){
   if(!slug){el.textContent=brand;return}
   const img=document.createElement('img');
   img.alt=brand+' — логотип';
-  img.src='https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png';
+  img.src=BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png');
   img.addEventListener('error',()=>{el.textContent=brand},{once:true});
   el.appendChild(img);
 }
