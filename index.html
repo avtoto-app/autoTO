@@ -424,7 +424,7 @@ function renderBrandLogo(brand){
   const img=document.createElement('img');
   img.alt=brand+' — логотип';
   img.dataset.brand=brand;
-  img.src=brand==='Kia'?'images/brands/kia.svg':brand==='Mazda'?'https://upload.wikimedia.org/wikipedia/en/1/18/Mazda_logo_with_emblem.svg':brand==='Aston Martin'?'https://rebrandlog.com/dl/aston-martin-new-logo-2022.svg':brand==='BMW'?'https://upload.wikimedia.org/wikipedia/commons/0/0f/BMW_Roundel.svg':brand==='Mercedes-Benz'?'https://upload.wikimedia.org/wikipedia/commons/3/32/Mercedes-Benz_Star_2022.svg':(BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png'));
+  img.src=brand==='Kia'?'images/brands/kia.svg':(['Mazda','Aston Martin','BMW','Mercedes-Benz'].includes(brand)?'images/brands/'+({'Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg'}[brand]):(BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png')));
   img.addEventListener('error',()=>{el.textContent=brand},{once:true});
   el.appendChild(img);
 }
