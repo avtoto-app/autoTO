@@ -13,3 +13,12 @@ Local files:
 - `aston-martin.svg`
 
 The logos are trademarks of their respective manufacturers. The source collection's code/data license does not replace the terms applicable to each trademark or logo.
+
+
+## Visual treatment rule for AutoTO
+
+- Preserve every manufacturer's official logo artwork, proportions, lettering, and paths. Never redraw or approximate a logo.
+- If the official logo is monochrome, render its existing artwork with the shared silver-chrome SVG gradient (metallic highlights and darker reflections), not flat white.
+- If the official logo is natively colored, retain its original brand colors without applying the chrome treatment.
+- Current local classification: Aston Martin, Kia, and Mazda use the chrome finish; Mercedes-Benz already contains metallic silver/graphite gradients; BMW retains its official blue, white, and grey colors.
+- Apply this rule to every new logo added to the app.
