@@ -441,8 +441,11 @@ function switchCar(v){
   G.cur=+v;S=G.cars.find(c=>c.id==G.cur);save();render();
 }
 function delCar(){
-  if(G.cars.length<2||!confirm('Удалить эту машину со всеми записями?'))return;
-  G.cars=G.cars.filter(c=>c.id!=S.id);S=G.cars[0];G.cur=S.id;save();hide();render();
+  if(!confirm('Удалить эту машину и всю её историю обслуживания и расходов? Это действие нельзя отменить. Если это единственная машина, вместо неё будет создан пустой профиль.'))return;
+  G.cars=G.cars.filter(c=>c.id!=S.id);
+  if(!G.cars.length){const c=newCar(G.nid++);G.cars=[c];S=c}
+  else S=G.cars[0];
+  G.cur=S.id;save();hide();render();
 }
 function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)exp()}
 const rub=n=>fmt(n)+' ₽';
@@ -569,7 +572,7 @@ async function autoToggle(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>${G.cars.length>1?`<button class="del" onclick="delCar()">Удалить эту машину</button>`:''}`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delCar()">Удалить эту машину</button>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
