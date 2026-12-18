@@ -1,8 +1,19 @@
-const C='autoto-v3',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png'];
+const C='autoto-v4',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);
+  const local=u.origin===self.location.origin;
+  const logo=(u.hostname==='raw.githubusercontent.com'&&u.pathname.startsWith('/cardog-ai/icons/'))||(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/gh/vehiclespecs/brand-logos@'));
+  if(logo){
+    e.respondWith(caches.open(C).then(async c=>{
+      const hit=await c.match(e.request);if(hit)return hit;
+      const r=await fetch(e.request);if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());return r;
+    }).catch(()=>caches.match(e.request)));
+    return;
+  }
+  if(!local)return;
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
 });
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=no});
