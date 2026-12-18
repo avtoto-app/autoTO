@@ -1,4 +1,4 @@
-const C='autoto-v6',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png'];
+const C='autoto-v7',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png','images/brands/kia.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
