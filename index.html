@@ -38,7 +38,7 @@ h3{margin:0 0 8px;font-size:19px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);margin-bottom:9px}
 .hero{position:relative;isolation:isolate;overflow:visible;display:block;min-height:430px;padding:16px 0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;margin:0 0 18px}
 .hero:after{content:"";position:absolute;z-index:-1;width:min(78vw,560px);height:min(78vw,560px);border-radius:50%;left:50%;top:20px;transform:translateX(-50%);background:radial-gradient(circle,#343a421c 0%,#171c2310 48%,transparent 72%);pointer-events:none}
-.hero-brand{position:relative;z-index:1;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}
+.hero-brand{position:relative;z-index:1;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}.hero-brand img{display:block;width:auto;max-width:min(48vw,190px);height:auto;max-height:34px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}.hero-brand img[data-logo-source="cardog"]{filter:none}
 .hero-info{position:relative;z-index:3;min-width:0;margin-top:260px}
 .hero-carname{position:relative;z-index:1;text-align:center;font-size:clamp(58px,13vw,112px);font-weight:850;line-height:.92;letter-spacing:-.075em;text-transform:uppercase;cursor:pointer;margin:9px 0 -18px;color:#f4f6f8;white-space:nowrap}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
@@ -304,9 +304,35 @@ function chooseGarageCar(id){
 function addGarageCar(){
   const c=newCar(G.nid++);G.cars.push(c);G.cur=c.id;S=c;save();render();carSheet();
 }
+const BRAND_LOGO_SLUGS={
+  Lada:'lada',Kia:'kia',Hyundai:'hyundai',Toyota:'toyota',Volkswagen:'volkswagen',Skoda:'skoda',Renault:'renault',Nissan:'nissan',Chevrolet:'chevrolet',Ford:'ford',Mazda:'mazda',Mitsubishi:'mitsubishi',Honda:'honda',Suzuki:'suzuki',Subaru:'subaru',Opel:'opel',Peugeot:'peugeot',Citroen:'citroen',BMW:'bmw','Mercedes-Benz':'mercedes-benz',Audi:'audi',Lexus:'lexus',Volvo:'volvo',Geely:'geely',Chery:'chery',UAZ:'uaz',Daewoo:'daewoo',Datsun:'datsun','Land Rover':'land-rover',Porsche:'porsche',Infiniti:'infiniti',Fiat:'fiat',Mini:'mini',Jeep:'jeep',BYD:'byd',Acura:'acura','Alfa Romeo':'alfa-romeo','Aston Martin':'aston-martin',Bentley:'bentley',Buick:'buick',Cadillac:'cadillac',Chrysler:'chrysler',Dacia:'dacia',Daihatsu:'daihatsu',Dodge:'dodge',DS:'ds',FAW:'faw',Ferrari:'ferrari',Genesis:'genesis',GMC:'gmc',Hummer:'hummer',Isuzu:'isuzu',Jaguar:'jaguar',Jetour:'jetour',Lamborghini:'lamborghini',Lincoln:'lincoln',Maserati:'maserati',Seat:'seat',Tesla:'tesla'
+};
+const CARDOG_LOGO_NAMES={'Land Rover':'Landrover','Mercedes-Benz':'MB','Rolls-Royce':'Rolls Royce'};
+const CARDOG_LOGO_BRANDS=new Set(['Acura','Alfa Romeo','Aston Martin','Audi','BMW','BYD','Bentley','Buick','Cadillac','Chevrolet','Chrysler','Dodge','Ferrari','Fiat','Ford','GMC','Genesis','Honda','Hummer','Hyundai','Infiniti','Jaguar','Jeep','Kia','Lamborghini','Land Rover','Lexus','Lincoln','Maserati','Mazda','Mini','Mitsubishi','Nissan','Porsche','Subaru','Tesla','Toyota','Volkswagen','Volvo']);
+const CARDOG_LOGO_REV='05c4001e83a09a189721a0851546291f71f7e31c';
+const VEHICLE_LOGO_REV='3f0929e70e0a9a2a502063edc4b3e5c0146cba74';
+function renderBrandLogo(brand){
+  const el=$('#heroBrand');
+  el.replaceChildren();
+  if(!brand){el.textContent='ВАШ АВТОМОБИЛЬ';return}
+  const slug=BRAND_LOGO_SLUGS[brand];
+  if(!slug){el.textContent=brand;return}
+  const img=document.createElement('img');
+  img.alt=brand;
+  if(CARDOG_LOGO_BRANDS.has(brand)){
+    const name=CARDOG_LOGO_NAMES[brand]||brand;
+    img.src='https://raw.githubusercontent.com/cardog-ai/icons/'+CARDOG_LOGO_REV+'/core/optimized/'+encodeURIComponent(name+' Logo Dark.svg').replace(/%2F/g,'/');
+    img.dataset.logoSource='cardog';
+  }else{
+    img.src='https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@'+VEHICLE_LOGO_REV+'/'+slug+'-logo.svg';
+    img.dataset.logoSource='vehiclespecs';
+  }
+  img.addEventListener('error',()=>{el.textContent=brand},{once:true});
+  el.appendChild(img);
+}
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
-  $('#heroBrand').textContent=S.brand||'ВАШ АВТОМОБИЛЬ';
+  renderBrandLogo(S.brand);
   $('#car').textContent=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
