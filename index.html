@@ -36,17 +36,18 @@ h3{margin:0 0 8px;font-size:19px}
 .sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 13px}
 .sectionhead p{margin:4px 0 0;color:var(--mut);font-size:13px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);margin-bottom:9px}
-.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:22px;min-height:245px;padding:25px;border:1px solid #34312a;border-radius:22px;background:linear-gradient(115deg,#1b2025 0%,#15191e 58%,#242019 100%);box-shadow:0 18px 55px #0005;margin-bottom:18px}
-.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:5%;top:-150px;background:#f2b20e12;filter:blur(4px);pointer-events:none}
-.hero-info,.hero-visual{position:relative;z-index:1;min-width:0}
-.hero-carname{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;cursor:pointer;margin:0 0 5px}
-.hero-meta{font-size:13px;color:var(--mut);margin-bottom:20px}
+.hero{position:relative;isolation:isolate;overflow:visible;display:block;min-height:430px;padding:16px 0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;margin:0 0 18px}
+.hero:after{content:"";position:absolute;z-index:-1;width:min(78vw,560px);height:min(78vw,560px);border-radius:50%;left:50%;top:20px;transform:translateX(-50%);background:radial-gradient(circle,#343a421c 0%,#171c2310 48%,transparent 72%);pointer-events:none}
+.hero-brand{position:relative;z-index:1;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}
+.hero-info{position:relative;z-index:3;min-width:0}
+.hero-carname{position:relative;z-index:1;text-align:center;font-size:clamp(58px,13vw,112px);font-weight:850;line-height:.92;letter-spacing:-.075em;text-transform:uppercase;cursor:pointer;margin:9px 0 -18px;color:#f4f6f8;white-space:nowrap}
+.hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
+.hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:lighten;filter:drop-shadow(0 20px 24px #0009)}
 .hero-km-label{font-size:12px;color:var(--mut);margin-bottom:5px}
 .hero-km{font:800 clamp(32px,5vw,47px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;color:#fff}
 .hero-km small{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--mut);letter-spacing:0;margin-left:7px}
-.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
-.hero-visual{display:flex;align-items:center;justify-content:center;min-height:160px}
-.hero-visual img{width:100%;max-width:330px;max-height:190px;object-fit:contain;opacity:.92;filter:drop-shadow(0 18px 20px #0008)}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .hero-placeholder{width:min(100%,310px);aspect-ratio:16/9;border-radius:14px;background:linear-gradient(145deg,#272d33,#101418);border:1px solid #3b4147;display:grid;place-items:center;color:#69737d;font-size:12px;text-align:center;padding:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 25px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
@@ -120,9 +121,13 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 @media(max-width:680px){
  main{padding:16px 15px 105px}
  .apphead{margin-bottom:20px}
- .hero{grid-template-columns:1fr;gap:4px;padding:20px;min-height:0}
- .hero-visual{min-height:105px;max-height:125px;justify-content:flex-end}
- .hero-visual img{max-height:125px;max-width:250px}
+ .hero{min-height:350px;padding:13px 0 16px;margin-bottom:16px}
+ .hero-carname{font-size:clamp(48px,13.5vw,82px);margin:8px 0 -12px}
+ .hero-visual{top:82px;width:112%;height:220px}
+ .hero-meta{text-align:center;margin-bottom:14px}
+ .hero-km{text-align:center}
+ .hero-km-label{text-align:center}
+ .hero-actions{justify-content:center}
  .hero-placeholder{max-width:240px;aspect-ratio:16/6}
  .stats{gap:8px}
  .stat{padding:12px 10px;border-radius:13px}
@@ -152,8 +157,12 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
     <div id="od" hidden></div>
     <div class="eyebrow">Ваш автомобиль</div>
     <section class="hero">
+      <div class="hero-brand" id="heroBrand"></div>
+      <div class="hero-carname" id="car" onclick="carSheet()">ВЫБЕРИТЕ МОДЕЛЬ</div>
+      <div class="hero-visual">
+        <img src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином">
+      </div>
       <div class="hero-info">
-        <div class="hero-carname" id="car" onclick="carSheet()">Моя машина</div>
         <div class="hero-meta" id="heroMeta">Нажмите на название, чтобы изменить автомобиль</div>
         <div class="hero-km-label">Текущий пробег</div>
         <div class="hero-km" id="heroKm">— — — <small>км</small></div>
@@ -161,9 +170,6 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
           <button class="p" onclick="mileage()">Обновить пробег</button>
           <button class="s" onclick="tripStart()">＋ Режим поездки</button>
         </div>
-      </div>
-      <div class="hero-visual">
-        <img src="images/car-cover.png" alt="Автомобиль полностью скрыт под чёрной тканью">
       </div>
     </section>
 
@@ -299,7 +305,8 @@ function addGarageCar(){
 }
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
-  $('#car').textContent=S.car||'Моя машина';
+  $('#heroBrand').textContent=S.brand||'ВАШ АВТОМОБИЛЬ';
+  $('#car').textContent=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
   const soon=S.items.map(i=>({i,f:info(i)})).filter(x=>x.f.c!='na').sort((a,b)=>a.f.p-b.f.p)[0];
