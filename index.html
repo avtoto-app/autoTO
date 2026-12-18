@@ -41,6 +41,10 @@ h3{margin:0 0 8px;font-size:19px}
 .hero-brand{position:relative;z-index:1;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}.hero-brand img{display:block;width:auto;max-width:min(48vw,190px);height:auto;max-height:34px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}.hero-brand img[data-logo-source="cardog"]{filter:none}.hero-brand img[data-brand="Kia"]{width:auto;max-width:min(48vw,170px);height:auto;max-height:30px;filter:none;opacity:1}
 .hero-info{position:relative;z-index:3;min-width:0;margin-top:260px}
 .hero-carname{position:relative;z-index:1;text-align:center;font-size:clamp(58px,13vw,112px);font-weight:850;line-height:.92;letter-spacing:-.075em;text-transform:uppercase;cursor:pointer;margin:9px 0 -18px;color:#f4f6f8;white-space:nowrap}
+.hero.kia-cerato .hero-carname{z-index:1;font-size:clamp(66px,15.5vw,116px);font-weight:900;letter-spacing:-.085em;line-height:.84;color:#f4f6f8;text-shadow:0 3px 22px #000b;isolation:isolate}
+.hero.kia-cerato .hero-carname:after{content:attr(data-model);position:absolute;inset:0;z-index:3;display:block;color:#f7f8fa;clip-path:inset(48% 0 0);pointer-events:none;text-shadow:0 4px 18px #000c}
+.hero.kia-cerato .hero-visual{z-index:2;top:82px;width:min(116%,790px);height:270px}
+.hero.kia-cerato .hero-visual img{mix-blend-mode:screen;filter:drop-shadow(0 22px 28px #000b)}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
@@ -124,6 +128,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
  .hero{min-height:350px;padding:13px 0 16px;margin-bottom:16px}
  .hero-carname{font-size:clamp(48px,13.5vw,82px);margin:8px 0 -12px}
  .hero-visual{top:82px;width:112%;height:220px}
+ .hero.kia-cerato .hero-carname{font-size:clamp(62px,17vw,88px);letter-spacing:-.09em;margin:8px 0 -12px}
+ .hero.kia-cerato .hero-carname:after{clip-path:inset(48% 0 0)}
+ .hero.kia-cerato .hero-visual{top:76px;width:116%;height:236px}
  .hero-info{margin-top:215px}
  .hero-meta{text-align:center;margin-bottom:14px}
  .hero-km{text-align:center}
@@ -423,7 +430,10 @@ function renderBrandLogo(brand){
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
   renderBrandLogo(S.brand);
-  $('#car').textContent=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
+  const modelName=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
+  $('#car').textContent=modelName;
+  $('#car').dataset.model=modelName;
+  $('.hero').classList.toggle('kia-cerato',String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato');
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
   const soon=S.items.map(i=>({i,f:info(i)})).filter(x=>x.f.c!='na').sort((a,b)=>a.f.p-b.f.p)[0];
