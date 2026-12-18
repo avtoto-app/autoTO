@@ -431,15 +431,15 @@ function renderBrandLogo(brand){
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
   renderBrandLogo(S.brand);
-  const isKiaCerato=String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato';
+  const isKiaCeratoII=String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013;
   const heroCarImage=$('#heroCarImage');
-  heroCarImage.src=isKiaCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
-  heroCarImage.alt=isKiaCerato?'Kia Cerato II 2012 — автомобиль без фона':'Автомобиль, полностью накрытый чёрным сатином';
+  heroCarImage.src=isKiaCeratoII?'images/kia-cerato-2012.png':'images/car-cover.png';
+  heroCarImage.alt=isKiaCeratoII?'Kia Cerato II 2012 — автомобиль без фона':'Автомобиль, полностью накрытый чёрным сатином';
   heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png'};
   const modelName=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
-  $('.hero').classList.toggle('kia-cerato',String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato');
+  $('.hero').classList.toggle('kia-cerato',isKiaCeratoII);
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
   const soon=S.items.map(i=>({i,f:info(i)})).filter(x=>x.f.c!='na').sort((a,b)=>a.f.p-b.f.p)[0];
