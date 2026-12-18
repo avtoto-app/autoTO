@@ -99,6 +99,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .garage-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}
 .garage-car-icon{width:34px;height:34px;border-radius:10px;background:#282c2e;color:var(--acc);display:grid;place-items:center;font-size:17px}
 .garage-current{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:800}
+.garage-card-actions{display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.garage-delete{width:30px;height:30px;display:grid;place-items:center;border:1px solid #754343;border-radius:9px;background:#321f22;color:#ff9b9b;font-size:21px;line-height:1;padding:0;cursor:pointer}
+.garage-delete:active{background:#633035}
 .garage-name{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-top:24px;position:relative}
 .garage-year{font-size:12px;color:var(--mut);margin-top:4px}
 .garage-km{font:700 17px ui-monospace,Menlo,monospace;margin-top:auto;padding-top:22px}
@@ -278,12 +281,12 @@ function garageRender(){
   const box=$('#garageGrid');if(!box)return;
   box.innerHTML=G.cars.map(c=>{
     const km=c.km==null?'Пробег не указан':fmt(c.km)+' <span>км</span>';
-    return `<button class="garage-card ${c.id==S.id?'active':''}" onclick="chooseGarageCar(${c.id})">
-      <div class="garage-card-top"><span class="garage-car-icon">⌁</span>${c.id==S.id?'<span class="garage-current">Выбран</span>':''}</div>
+    return `<div class="garage-card ${c.id==S.id?'active':''}" role="button" tabindex="0" onclick="chooseGarageCar(${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseGarageCar(${c.id})}">
+      <div class="garage-card-top"><span class="garage-car-icon">⌁</span><div class="garage-card-actions">${c.id==S.id?'<span class="garage-current">Выбран</span>':''}<button type="button" class="garage-delete" aria-label="Удалить автомобиль" title="Удалить автомобиль" onclick="event.stopPropagation();delCar(${c.id})">×</button></div></div>
       <div class="garage-name">${esc(c.car||'Новый автомобиль')}</div>
       <div class="garage-year">${c.year?esc(c.year)+' год выпуска':'Год не указан'}</div>
       <div class="garage-km">${km}</div>
-    </button>`;
+    </div>`;
   }).join('')+`<button class="add-car" onclick="addGarageCar()"><strong>＋</strong> Добавить автомобиль</button>`;
 }
 function chooseGarageCar(id){
@@ -440,12 +443,13 @@ function switchCar(v){
   if(v=='new'){addGarageCar();return}
   G.cur=+v;S=G.cars.find(c=>c.id==G.cur);save();render();
 }
-function delCar(){
-  if(!confirm('Удалить эту машину и всю её историю обслуживания и расходов? Это действие нельзя отменить. Если это единственная машина, вместо неё будет создан пустой профиль.'))return;
-  G.cars=G.cars.filter(c=>c.id!=S.id);
+function delCar(id){
+  const car=G.cars.find(c=>c.id==id);if(!car)return;
+  if(!confirm('Удалить автомобиль «'+(car.car||'Без названия')+'» и всю его историю обслуживания и расходов? Это действие нельзя отменить.'))return;
+  G.cars=G.cars.filter(c=>c.id!=id);
   if(!G.cars.length){const c=newCar(G.nid++);G.cars=[c];S=c}
-  else S=G.cars[0];
-  G.cur=S.id;save();hide();render();
+  else if(S.id==id)S=G.cars[0];
+  G.cur=S.id;save();render();
 }
 function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)exp()}
 const rub=n=>fmt(n)+' ₽';
@@ -572,7 +576,7 @@ async function autoToggle(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delCar()">Удалить эту машину</button>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
