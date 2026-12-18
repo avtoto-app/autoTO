@@ -72,33 +72,72 @@
   async function checkDatabase() {
     try {
       const raw = localStorage.getItem('autoto-v1');
-      let summary = raw ? 'localStorage: данные найдены' : 'localStorage: ключ autoto-v1 пока пуст';
+      let summary = raw ? 'localStorage: данные найдены' : 'localStorage: пользовательские данные пока не сохранены';
       if (raw) {
         const data = JSON.parse(raw);
-        summary += ' · автомобилей: ' + (Array.isArray(data.cars) ? data.cars.length : (data.items ? 1 : 0));
+        const count = Array.isArray(data.cars) ? data.cars.length : (data.items ? 1 : 0);
+        summary += ' · автомобилей: ' + count;
       }
-      const idb = await new Promise(function (resolve) {
-        if (!window.indexedDB) return resolve('IndexedDB недоступна');
-        const request = indexedDB.open('autoto', 1);
+
+      if (!window.indexedDB) {
+        return { status: 'ВНИМАНИЕ', detail: summary + ' · IndexedDB недоступна' };
+      }
+
+      // Не открываем базу, пока не убедимся, что она уже существует:
+      // обычный indexedDB.open() может создать новую пустую базу.
+      if (typeof indexedDB.databases !== 'function') {
+        return {
+          status: 'OK',
+          detail: summary + ' · проверка IndexedDB пропущена: браузер не предоставляет безопасный способ проверить существование базы'
+        };
+      }
+
+      const knownDatabases = await indexedDB.databases();
+      const knownDatabase = knownDatabases.some(function (item) { return item.name === 'autoto'; });
+      if (!knownDatabase) {
+        return { status: 'OK', detail: summary + ' · IndexedDB autoto ещё не создана' };
+      }
+
+      const idbSummary = await new Promise(function (resolve) {
+        let settled = false;
+        const finish = function (message) {
+          if (settled) return;
+          settled = true;
+          resolve(message);
+        };
+        const request = indexedDB.open('autoto');
         request.onsuccess = function () {
           const db = request.result;
+          db.onversionchange = function () { db.close(); };
           if (!db.objectStoreNames.contains('s')) {
             db.close();
-            return resolve('База autoto открылась, хранилище s не найдено');
+            return finish('IndexedDB autoto открылась, хранилище s не найдено');
           }
-          const tx = db.transaction('s', 'readonly');
-          const get = tx.objectStore('s').get('data');
-          get.onsuccess = function () {
-            const found = typeof get.result === 'string' && get.result.length > 0;
+          let tx;
+          try {
+            tx = db.transaction('s', 'readonly');
+            const get = tx.objectStore('s').get('data');
+            get.onsuccess = function () {
+              const found = typeof get.result === 'string' && get.result.length > 0;
+              finish(found ? 'IndexedDB: резервная копия найдена' : 'IndexedDB: запись резервной копии data отсутствует');
+            };
+            get.onerror = function () { finish('Не удалось прочитать запись IndexedDB'); };
+            tx.oncomplete = function () { db.close(); };
+            tx.onerror = function () { db.close(); finish('Ошибка чтения IndexedDB'); };
+            tx.onabort = function () { db.close(); finish('Чтение IndexedDB прервано'); };
+          } catch (error) {
             db.close();
-            resolve(found ? 'IndexedDB: резервные данные найдены' : 'IndexedDB: резервная запись data отсутствует');
-          };
-          get.onerror = function () { db.close(); resolve('Не удалось прочитать запись IndexedDB'); };
+            finish('Ошибка чтения IndexedDB: ' + error.message);
+          }
         };
-        request.onerror = function () { resolve('Не удалось открыть IndexedDB: ' + (request.error && request.error.message)); };
-        request.onblocked = function () { resolve('Открытие IndexedDB заблокировано другой вкладкой'); };
+        request.onerror = function () {
+          finish('Не удалось открыть существующую IndexedDB: ' + (request.error && request.error.message));
+        };
+        request.onblocked = function () {
+          finish('Открытие IndexedDB заблокировано другой вкладкой');
+        };
       });
-      return { status: 'OK', detail: summary + ' · ' + idb };
+      return { status: 'OK', detail: summary + ' · ' + idbSummary };
     } catch (error) {
       return { status: 'ОШИБКА', detail: 'Хранилище: ' + error.message };
     }
@@ -133,7 +172,6 @@
     } else {
       row(results, 'Ошибки JavaScript', 'OK', 'Зафиксированных ошибок пока нет');
     }
-    const failed = results.querySelectorAll('b[style*="255, 133, 133"]').length;
     footer.textContent = 'Готово за ' + (Date.now() - started) + ' мс. Проверка не выполняла запись или удаление данных.';
   }
   run().catch(function (error) {
