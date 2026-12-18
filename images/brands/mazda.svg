@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img" aria-labelledby="t"><title id="t">Mazda</title><g fill="none" stroke="#f4f6f8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M24 75C32 31 79 12 180 12s148 19 156 63c-8 44-55 63-156 63S32 119 24 75Z"/><path d="M65 93c22-28 55-44 115-44s93 16 115 44"/><path d="M180 48c-17 16-32 31-45 47m45-47c17 16 32 31 45 47"/><path d="M135 95c13-7 28-11 45-11s32 4 45 11"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" role="img" aria-labelledby="title"><title id="title">Mazda emblem</title>
+<g fill="none" stroke="#f4f6f8" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="180" cy="105" rx="165" ry="91" stroke-width="8"/>
+<path stroke-width="7" d="M180 48C159 61 139 82 118 105C96 129 75 145 48 151C77 160 108 155 133 141C151 131 166 115 180 98C194 115 209 131 227 141C252 155 283 160 312 151C285 145 264 129 242 105C221 82 201 61 180 48Z"/>
+<path stroke-width="5" d="M180 50C166 70 155 90 145 112M180 50C194 70 205 90 215 112"/>
+<path stroke-width="5" d="M48 151C83 147 111 132 137 111M312 151C277 147 249 132 223 111"/>
+<path stroke-width="4" d="M73 151C103 145 126 130 147 111M287 151C257 145 234 130 213 111"/>
+</g></svg>
