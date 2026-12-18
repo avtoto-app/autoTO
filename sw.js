@@ -1,11 +1,11 @@
-const C='autoto-v7',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png','images/brands/kia.svg'];
+const C='autoto-v8',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','images/car-cover.png','images/brands/kia.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);
   const local=u.origin===self.location.origin;
-  const logo=(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'))||(u.hostname==='raw.githubusercontent.com'&&u.pathname.startsWith('/cardog-ai/icons/'))||(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/gh/vehiclespecs/brand-logos@'));
+  const logo=(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'))||(u.hostname==='raw.githubusercontent.com'&&u.pathname.startsWith('/cardog-ai/icons/'))||(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/gh/vehiclespecs/brand-logos@'))||(u.hostname==='upload.wikimedia.org'&&u.pathname==='/wikipedia/commons/d/da/Haval_2023_logo.svg');
   if(logo){
     e.respondWith(caches.open(C).then(async c=>{
       const hit=await c.match(e.request);if(hit)return hit;
