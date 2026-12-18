@@ -11,6 +11,7 @@ Local files:
 - `mercedes-benz.svg`
 - `mazda.svg`
 - `aston-martin.svg`
+- `kia.svg` (its source provenance is not established by the collection listed above)
 
 The logos are trademarks of their respective manufacturers. The source collection's code/data license does not replace the terms applicable to each trademark or logo.
 
