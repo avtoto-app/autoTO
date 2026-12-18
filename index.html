@@ -38,7 +38,7 @@ h3{margin:0 0 8px;font-size:19px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--acc);margin-bottom:9px}
 .hero{position:relative;isolation:isolate;overflow:visible;display:block;min-height:430px;padding:16px 0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;margin:0 0 18px}
 .hero:after{content:"";position:absolute;z-index:-1;width:min(78vw,560px);height:min(78vw,560px);border-radius:50%;left:50%;top:20px;transform:translateX(-50%);background:radial-gradient(circle,#343a421c 0%,#171c2310 48%,transparent 72%);pointer-events:none}
-.hero-brand{position:relative;z-index:1;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}.hero-brand img{display:block;width:auto;max-width:min(48vw,190px);height:auto;max-height:34px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}.hero-brand img[data-logo-source="cardog"]{filter:none}
+.hero-brand{position:relative;z-index:1;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;color:#c5cbd1;font-size:clamp(14px,2.4vw,18px);font-weight:650;letter-spacing:.24em;text-transform:uppercase;line-height:1.2}.hero-brand img{display:block;width:auto;max-width:min(48vw,190px);height:auto;max-height:34px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}.hero-brand img[data-logo-source="cardog"]{filter:none}.hero-brand img[data-brand="Kia"]{width:auto;max-width:min(48vw,170px);height:auto;max-height:30px;filter:none;opacity:1}
 .hero-info{position:relative;z-index:3;min-width:0;margin-top:260px}
 .hero-carname{position:relative;z-index:1;text-align:center;font-size:clamp(58px,13vw,112px);font-weight:850;line-height:.92;letter-spacing:-.075em;text-transform:uppercase;cursor:pointer;margin:9px 0 -18px;color:#f4f6f8;white-space:nowrap}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
@@ -415,7 +415,8 @@ function renderBrandLogo(brand){
   if(!slug){el.textContent=brand;return}
   const img=document.createElement('img');
   img.alt=brand+' — логотип';
-  img.src=BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png');
+  img.dataset.brand=brand;
+  img.src=brand==='Kia'?'images/brands/kia.svg':(BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png'));
   img.addEventListener('error',()=>{el.textContent=brand},{once:true});
   el.appendChild(img);
 }
