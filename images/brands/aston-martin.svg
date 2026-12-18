@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 150" role="img" aria-labelledby="t"><title id="t">Aston Martin</title><g fill="none" stroke="#f4f6f8" stroke-width="5" stroke-linejoin="round"><path d="M12 38h396l-23 67H35L12 38Z"/><path d="M12 38 95 69h230l83-31M35 105l91-36h168l91 36"/><path d="M110 69h200v36H110z"/></g><g fill="#f4f6f8" font-family="Georgia,serif" text-anchor="middle"><text x="210" y="92" font-size="24" font-weight="bold" letter-spacing="2">ASTON MARTIN</text></g><g fill="none" stroke="#f4f6f8" stroke-width="3"><path d="M28 43 94 67m-51-24 63 24M392 43l-66 24m51-24-63 24M48 99l67-26m-48 26 61-26m244 26-67-26m48 26-61-26"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 150" role="img" aria-labelledby="title"><title id="title">Aston Martin wings emblem</title>
+<g fill="none" stroke="#f4f6f8" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="5" d="M12 42C65 18 143 13 240 18C337 13 415 18 468 42L447 126C385 111 326 101 240 101C154 101 95 111 33 126Z"/>
+<path stroke-width="4" d="M20 47L91 79L41 120M45 37L111 77L66 116M72 30L132 75L91 111M101 25L154 73L116 106M132 22L174 72L141 103M164 20L193 71L166 102M196 19L211 71L190 102"/>
+<path stroke-width="4" d="M460 47L389 79L439 120M435 37L369 77L414 116M408 30L348 75L389 111M379 25L326 73L364 106M348 22L306 72L339 103M316 20L287 71L314 102M284 19L269 71L290 102"/>
+<path stroke-width="5" d="M12 42L468 42M33 126C91 111 151 101 240 101C329 101 389 111 447 126"/>
+</g>
+<path d="M154 45H326L317 92H163Z" fill="#10151b" stroke="#f4f6f8" stroke-width="4"/>
+<text x="240" y="77" fill="#f4f6f8" font-family="Georgia,serif" font-size="24" font-weight="bold" letter-spacing="2" text-anchor="middle">ASTON MARTIN</text>
+</svg>
