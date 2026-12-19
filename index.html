@@ -403,7 +403,7 @@ function pick(k,v){
   if(k=='b'){$('#cb').value=v;$('#cm').value='';cl();$('#cm').focus()}
   else{$('#cm').value=v;cl();if(document.activeElement)document.activeElement.blur()}
 }
-let G=null,S=null;
+let G=null,S=null,pendingCar=null,pendingPrevious=null;
 try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
 const fresh=!G;
 const newCar=id=>({id,car:'',km:null,next:DEF.length+1,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null})),log:[],h:[]});
@@ -451,7 +451,11 @@ function chooseGarageCar(id){
   G.cur=c.id;S=c;save();render();showHome();
 }
 function addGarageCar(){
-  const c=newCar(G.nid++);G.cars.push(c);G.cur=c.id;S=c;save();render();carSheet();
+  if(pendingCar)return;
+  pendingPrevious=S;
+  pendingCar=newCar(G.nid);
+  S=pendingCar;
+  carSheet();
 }
 // Manufacturer marks: filippofilip95/car-logos-dataset v2.8.0. Trademarks belong to their owners.
 const BRAND_LOGO_SLUGS={
@@ -607,7 +611,10 @@ function render(){
   $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
 }
 function sheet(h){$('#sh').innerHTML=h;$('#ov').setAttribute('role','presentation');$('#sh').setAttribute('role','dialog');$('#sh').setAttribute('aria-modal','true');$('#ov').classList.add('on');const first=$('#sh input, #sh select, #sh button');if(first)setTimeout(()=>first.focus({preventScroll:true}),30)}
-function hide(){$('#ov').classList.remove('on')}
+function hide(){
+  $('#ov').classList.remove('on');
+  if(pendingCar){S=pendingPrevious||G.cars.find(c=>c.id==G.cur)||G.cars[0];pendingCar=null;pendingPrevious=null;render()}
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))hide()});
 function mileage(){
   sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km==null?'':Math.round(S.km)}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
@@ -790,10 +797,41 @@ function tripStop(ok){
 }
 const idbSet=(k,v)=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const t=r.result.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=ok;t.onerror=ok};r.onerror=ok}catch(e){ok()}});
 const idbGet=k=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const q=r.result.transaction('s').objectStore('s').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()};r.onerror=()=>ok()}catch(e){ok()}});
-function adopt(g){
-  if(g&&g.items){const o=g;g={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem}}
-  if(!g||!g.cars||!g.cars.length)return false;
-  G=g;G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);c.lid=Math.max(c.lid||0,...c.log.map(x=>+x.id||0),0)});G.nid=Math.max(G.nid||1,...G.cars.map(c=>(+c.id||0)+1));S=G.cars.find(c=>c.id==G.cur)||G.cars[0];return true;
+function validBackup(g){
+  if(!g||typeof g!=='object')return false;
+  const cars=Array.isArray(g.cars)?g.cars:(Array.isArray(g.items)?[g]:null);
+  if(!cars||!cars.length)return false;
+  const ids=new Set();
+  for(const c of cars){
+    if(!c||typeof c!=='object'||Array.isArray(c))return false;
+    if(c.items!=null&&!Array.isArray(c.items))return false;
+    if(c.log!=null&&!Array.isArray(c.log))return false;
+    if(c.h!=null&&!Array.isArray(c.h))return false;
+    if(c.items&&c.items.some(i=>!i||typeof i!=='object'||Array.isArray(i)))return false;
+    if(c.log&&c.log.some(i=>!i||typeof i!=='object'||Array.isArray(i)))return false;
+    if(c.id!=null&&(!Number.isInteger(Number(c.id))||Number(c.id)<1))return false;
+    if(c.id!=null&&ids.has(Number(c.id)))return false;
+    if(c.id!=null)ids.add(Number(c.id));
+  }
+  return true;
+}
+function adopt(source){
+  if(!validBackup(source))return false;
+  let g=JSON.parse(JSON.stringify(source));
+  if(g.items){const o=g;g={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
+  g.cars.forEach((c,n)=>{
+    if(!Number.isInteger(Number(c.id))||Number(c.id)<1)c.id=n+1;
+    if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');
+    c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];
+    c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);
+    c.lid=Math.max(c.lid||0,...c.log.map(x=>+x.id||0),0);
+  });
+  const ids=g.cars.map(c=>c.id);
+  if(new Set(ids).size!==ids.length)return false;
+  G=g;G.nid=Math.max(G.nid||1,...G.cars.map(c=>(+c.id||0)+1));
+  S=G.cars.find(c=>c.id==G.cur)||G.cars[0];G.cur=S.id;
+  pendingCar=null;pendingPrevious=null;
+  return true;
 }
 const b64e=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -838,14 +876,22 @@ async function fileSave(){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
 }
 function fileLoad(inp){
-  const f=inp.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{
-    const g=JSON.parse(r.result),cl=G.cloud;
-    if(!confirm('Заменить текущие данные данными из файла?'))return;
-    if(!adopt(g)){alert('Это не файл копии АвтоТО.');return}
-    G.cloud=cl;G.push=0;save();render();alert('Данные загружены.');
-  }catch(e){alert('Не удалось прочитать файл.')}};
-  r.readAsText(f);inp.value='';
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(f.size>20*1024*1024){alert('Файл слишком большой для резервной копии АвтоТО.');inp.value='';return}
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const g=JSON.parse(r.result);
+      if(!validBackup(g)){alert('Файл не похож на корректную резервную копию АвтоТО. Текущие данные не изменены.');return}
+      if(!confirm('Заменить текущие данные данными из файла?'))return;
+      const cl=G.cloud;
+      if(!adopt(g)){alert('Не удалось проверить структуру копии. Текущие данные не изменены.');return}
+      G.cloud=cl;G.push=0;save();render();showHome();alert('Данные загружены.');
+    }catch(e){alert('Не удалось прочитать файл JSON. Текущие данные не изменены.')}
+    finally{inp.value=''}
+  };
+  r.onerror=()=>{alert('Не удалось прочитать выбранный файл.');inp.value=''};
+  r.readAsText(f);
 }
 const GEN={'Моторное масло':'моторного масла','Масляный фильтр':'масляного фильтра','Воздушный фильтр':'воздушного фильтра','Салонный фильтр':'салонного фильтра','Свечи зажигания':'свечей зажигания','Топливный фильтр':'топливного фильтра','Тормозная жидкость':'тормозной жидкости','Антифриз':'антифриза','Ремень ГРМ с роликами':'ремня ГРМ с роликами','Цепь ГРМ (проверка)':'проверки цепи ГРМ','ГРМ: ремень или цепь (уточнить)':'замены ГРМ','Приводной ремень':'приводного ремня','Колодки передние':'передних колодок','Колодки задние':'задних колодок','Тормозные диски':'тормозных дисков','Масло МКПП':'масла МКПП','Масло АКПП (частично)':'масла АКПП','Масло вариатора':'масла вариатора','Масло роботизированной КПП':'масла роботизированной КПП','Масло раздатки и заднего моста':'масла раздатки и заднего моста','Стойки стабилизатора':'стоек стабилизатора','Амортизаторы':'амортизаторов','Шаровые опоры, рычаги, сайлентблоки: осмотр':'осмотра шаровых опор, рычагов и сайлентблоков','Патрубки, шланги и сальники: осмотр':'осмотра патрубков, шлангов и сальников','Ступичные подшипники: осмотр':'осмотра ступичных подшипников','Аккумулятор':'аккумулятора','Щётки стеклоочистителя':'щёток стеклоочистителя'};
 const costLabel=(n,g)=>GEN[n]?'Стоимость '+GEN[n]:g?'Стоимость '+g:'Стоимость замены ('+n+')';
@@ -881,13 +927,23 @@ function saveCar(){
   b=findB(b)||b;
   const m=$('#cm').value.trim(),y=parseInt($('#cy').value)||'',e=$('#ce').value.trim(),v=$('#v');
   if(y!==''&&(y<1950||y>new Date().getFullYear()+1)){alert('Проверьте год выпуска');return}
-  if(v&&v.value!==''){const k=parseInt(v.value);if(isNaN(k)||k<0){alert('Введите пробег числом, например 148500');return}S.km=k;S.kmManual=k;logKm(k)}
+  if(v&&v.value!==''){
+    const k=Number(v.value);
+    if(!Number.isFinite(k)||k<0){alert('Введите корректный неотрицательный пробег');return}
+    S.km=k;S.kmManual=k;logKm(k);
+  }
   const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
   S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
   S.car=[b,m].filter(Boolean).join(' ');
-  save();hide();render();
+  if(pendingCar===S){
+    S.id=G.nid++;
+    G.cars.push(S);
+    G.cur=S.id;
+    pendingCar=null;pendingPrevious=null;
+  }
+  save();hide();render();garageRender();
 }
 function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}if(S.gpsSince>=20&&S.kmManual!=null){const r=(v-S.kmManual)/S.gpsSince;if(r>0.9&&r<1.2)S.coef=Math.round(r*1000)/1000}
   S.kmManual=v;S.gpsSince=0;S.km=v;logKm(v);save();hide();render()}
