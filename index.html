@@ -245,6 +245,51 @@ button:disabled{opacity:.48;cursor:not-allowed}
   .stat{flex-basis:94%}
 }
 
+
+/* AutoTO usability audit — all sections */
+html{scroll-padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+body{overflow-x:hidden}
+main{padding-bottom:190px}
+#ov{overscroll-behavior:contain}
+#sh{max-height:min(90dvh,900px);overscroll-behavior:contain;scrollbar-width:thin}
+#sh label{line-height:1.35}
+#sh input,#sh select{scroll-margin-bottom:22vh}
+.it{min-height:112px}
+.it:focus-visible,.garage-card:focus-visible,.add-car:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.garage-card{transition:border-color .18s,background .18s,transform .18s}
+.garage-card:active,.add-car:active{transform:scale(.99)}
+.garage-card.active{background:linear-gradient(145deg,#22251e,#14191e);border-color:#d29a0c}
+.garage-name{overflow-wrap:anywhere}
+.add-car{cursor:pointer;transition:border-color .18s,transform .18s}
+.add-car:hover{border-color:var(--acc);color:var(--ink)}
+#esum{padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#171d23;line-height:1.65}
+#elist .it{min-height:76px}
+#list .it{cursor:pointer}
+#list .it:focus-visible,#elist .it:focus-visible{border-color:var(--acc)}
+#al .top{line-height:1.55}
+.note{max-width:760px}
+@media(max-width:680px){
+  main{padding-bottom:calc(220px + env(safe-area-inset-bottom,0px))}
+  .bottomnav{padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .navinner{max-width:520px}
+  .navbtn{min-height:44px}
+  #garageView .sub{margin-bottom:18px}
+  .garage-grid{gap:11px}
+  .garage-card{min-height:156px;padding:15px}
+  .garage-name{margin-top:17px}
+  .sectionhead>.s{flex:0 0 auto}
+  #v2 .top{padding:14px}
+  #elist .it{padding:14px}
+  #sh{padding:20px 17px calc(24px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:681px){
+  main{padding-bottom:150px}
+  #garageView .garage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -561,8 +606,9 @@ function render(){
   const lab={ok:'Норма',warn:'Скоро',bad:'Пора',na:'—'};
   $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
 }
-function sheet(h){$('#sh').innerHTML=h;$('#ov').classList.add('on')}
+function sheet(h){$('#sh').innerHTML=h;$('#ov').setAttribute('role','presentation');$('#sh').setAttribute('role','dialog');$('#sh').setAttribute('aria-modal','true');$('#ov').classList.add('on');const first=$('#sh input, #sh select, #sh button');if(first)setTimeout(()=>first.focus({preventScroll:true}),30)}
 function hide(){$('#ov').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))hide()});
 function mileage(){
   sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km==null?'':Math.round(S.km)}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
@@ -704,7 +750,21 @@ function exp(){
 }
 function editLog(id){const x=S.log.find(e=>e.id==id);sheet(`<h3>${esc(x.name)}</h3><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div><label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>${esc(costLabel(x.name,(S.items.find(e=>e.id==x.iid)||{}).gen))}, ₽ (запчасти и работа)<input id="lc" type="number" inputmode="decimal" value="${x.cost||''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)}
 function saveLog(id){const x=S.log.find(e=>e.id==id);x.cost=Math.max(0,parseFloat($('#lc').value)||0);x.what=($('#lw').value||'').trim();save();hide();exp()}
-function delLog(id){if(confirm('Удалить запись о замене?')){S.log=S.log.filter(e=>e.id!=id);save();hide();exp()}}
+function delLog(id){
+  if(!confirm('Удалить запись о замене?'))return;
+  const removed=S.log.find(e=>e.id==id);
+  S.log=S.log.filter(e=>e.id!=id);
+  if(removed){
+    const item=S.items.find(i=>i.id==removed.iid);
+    if(item){
+      const previous=S.log.filter(e=>e.iid==item.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.km||0)-(a.km||0))[0];
+      item.lastDate=previous?previous.date:null;
+      item.lastKm=previous?previous.km:null;
+    }
+  }
+  save();hide();render();
+  if(!$('#v2').hidden)exp();
+}
 let trip=null;
 function hav(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 async function tripStart(){
@@ -839,7 +899,11 @@ function nowRep(){if(S.km==null){alert('Сначала укажите текущ
 function saveIt(id){
   const i=S.items.find(x=>x.id==id),d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
-    const nk=parseInt(k),cost=Math.max(0,parseFloat($('#ic').value)||0),what=($('#iw').value||'').trim();S.log=S.log||[];
+    const nk=Number(k),cost=Math.max(0,parseFloat($('#ic').value)||0),what=($('#iw').value||'').trim();
+    if(!Number.isFinite(nk)||nk<0){alert('Пробег при замене должен быть неотрицательным числом');return}
+    if(d>today()){alert('Дата замены не может быть в будущем');return}
+    if(S.km!=null&&nk>S.km){alert('Пробег при замене не может превышать текущий пробег автомобиля');return}
+    S.log=S.log||[];
     const o=S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm),isNew=!o||(new Date(d)-new Date(o.date))/864e5>20||nk>o.km+300;
     if(isNew)S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost,what});else{o.date=d;o.km=nk;o.cost=cost;o.what=what}
     i.lastDate=d;i.lastKm=nk}
