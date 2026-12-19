@@ -159,6 +159,73 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
  #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  #list .it{margin:0}
 }
+
+/* AutoTO visual refinement — responsive system */
+.stats-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 9px}
+.stats-head>span:first-child{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#aab3bc}
+.stats-hint{font-size:11px;color:var(--mut);letter-spacing:.01em}
+.stats-hint span{color:var(--acc);font-size:14px;margin-left:3px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#171d23,#12171c);border-color:#2b3540;transition:border-color .18s,transform .18s}
+.stat:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:2px;background:var(--acc);opacity:.72;border-radius:0 3px 3px 0}
+.stat-label{font-size:12px;font-weight:600;letter-spacing:.015em;color:#9aa5b0}
+.stat-value{font-size:clamp(21px,2.4vw,25px);line-height:1.2;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stat-note{font-size:12px;line-height:1.5;color:#87929e;margin-top:8px}
+.sectionhead{align-items:center;margin:30px 0 14px}
+.sectionhead h2{font-size:20px;letter-spacing:-.035em}
+.sectionhead p{font-size:12px;line-height:1.45}
+.sectionhead>.s{white-space:nowrap;min-height:40px}
+.tabs{gap:4px;padding:4px;border-radius:13px;background:#0f1419}
+.tabs button{min-height:42px;border-radius:10px;transition:background .16s,color .16s}
+.p,.s{min-height:44px;transition:transform .15s,filter .15s,border-color .15s,background .15s}
+.p:active,.s:active,.navbtn:active{transform:scale(.985)}
+.it{box-shadow:0 5px 16px #0000000a}
+.panel,.top{box-shadow:0 8px 24px #0000000a}
+input,select{min-height:48px}
+button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:680px){
+  main{padding-left:15px;padding-right:15px;padding-bottom:calc(138px + env(safe-area-inset-bottom,0px))}
+  .hero{margin-bottom:14px}
+  .hero-brand{letter-spacing:.2em}
+  .hero.kia-cerato .hero-visual{width:114%}
+  .hero.kia-cerato .hero-visual img{transform:scale(.84)}
+  .hero-meta{font-size:12px}
+  .hero-km{font-size:clamp(34px,9vw,43px);gap:7px;letter-spacing:.015em}
+  .hero-km small{font-size:12px}
+  .hero-actions{display:grid;grid-template-columns:1.08fr 1fr;gap:8px}
+  .hero-actions button{width:100%;min-height:48px;padding:10px 8px;font-size:clamp(12px,3.55vw,14px);line-height:1.2}
+  .stats-head{margin:18px 0 8px;padding:0 1px}
+  .stats-head>span:first-child{font-size:11px}
+  .stats-hint{font-size:10px}
+  .stats{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;margin:0 -15px 25px;padding:0 15px 7px;scroll-snap-type:x mandatory;scroll-padding-left:15px;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+  .stats::-webkit-scrollbar{display:none}
+  .stat{flex:0 0 84%;min-width:0;min-height:138px;padding:16px 15px 15px 18px;border-radius:16px;scroll-snap-align:start}
+  .stat-value{font-size:clamp(21px,5.7vw,25px);line-height:1.22;overflow-wrap:anywhere}
+  .stat-label{font-size:12px;line-height:1.4;margin-bottom:9px}
+  .stat-note{font-size:12px;line-height:1.45;margin-top:8px}
+  .sectionhead{margin-top:27px;gap:8px}
+  .sectionhead h2{font-size:19px}
+  .sectionhead p{font-size:11px;max-width:230px}
+  .sectionhead>.s{font-size:12px;padding:9px 11px;min-height:40px}
+  .tabs button{font-size:12px;padding:9px 8px}
+  .it{padding:14px 13px;border-radius:13px}
+  .bottomnav{padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px))}
+  .navinner{gap:7px}
+  .navbtn{min-height:42px;padding:8px 9px;font-size:12px}
+}
+@media(max-width:390px){
+  .hero.kia-cerato .hero-carname{font-size:clamp(58px,16.5vw,72px)}
+  .hero-actions{grid-template-columns:1fr}
+  .hero-actions button{font-size:14px}
+  .stat{flex-basis:88%}
+  .sectionhead p{max-width:190px}
+}
+@media(min-width:681px){
+  .stats-head{margin-top:22px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stat{min-height:150px;padding:18px}
+  .hero-actions{max-width:560px}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -191,7 +258,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
       </div>
     </section>
 
-    <div class="stats">
+    <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
+    <div class="stats" role="list" aria-label="Сводка по автомобилю">
       <div class="stat"><div class="stat-label">До следующего ТО</div><div class="stat-value" id="nextStat">—</div><div class="stat-note">по ближайшему расходнику</div></div>
       <div class="stat"><div class="stat-label">Пора проверить</div><div class="stat-value" id="dueStat">0</div><div class="stat-note">срочные и ближайшие работы</div></div>
       <div class="stat"><div class="stat-label">Расходы</div><div class="stat-value" id="costStat">0 ₽</div><div class="stat-note">за текущий год</div></div>
