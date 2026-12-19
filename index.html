@@ -103,6 +103,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .garage-heading h1{margin:0}
 .garage-count{font-size:12px;color:var(--mut);margin-top:5px}
 .garage-add{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:15px;background:var(--acc);color:#111;font-size:27px;font-weight:500;display:grid;place-items:center;box-shadow:0 6px 22px #f2b20e24}
+.apphead>.garage-add{display:none;flex:0 0 42px;width:42px;height:42px;border-radius:14px;font-size:25px}
+.apphead.in-garage>.garage-add{display:grid}
 .garage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .garage-card{position:relative;display:flex;flex-direction:column;text-align:left;min-width:0;min-height:275px;padding:17px;border-radius:19px;border:1px solid #29323b;background:linear-gradient(145deg,#1a2026 0%,#13181e 100%);color:var(--ink);overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s}
 .garage-visual{height:120px;display:flex;align-items:center;justify-content:center;position:relative;margin:3px -7px 0;pointer-events:none}
@@ -310,9 +312,9 @@ main{padding-bottom:190px}
 </head>
 <body>
 <main>
-  <header class="apphead">
+  <header class="apphead" id="appHead">
     <div class="brand"><div class="brandmark">A</div><span>АВТО<span style="color:var(--acc)">ТО</span></span></div>
-
+    <button class="garage-add" type="button" aria-label="Добавить автомобиль" title="Добавить автомобиль" onclick="addGarageCar()">+</button>
   </header>
 
   <select id="gs" onchange="switchCar(this.value)" aria-label="Гараж"></select>
@@ -373,7 +375,6 @@ main{padding-bottom:190px}
         <h1>Гараж</h1>
         <div class="garage-count" id="garageCount"></div>
       </div>
-      <button class="garage-add" type="button" aria-label="Добавить автомобиль" onclick="addGarageCar()">+</button>
     </div>
     <div id="garageGrid" class="garage-grid"></div>
   </section>
@@ -482,11 +483,13 @@ function info(i){
 }
 function showHome(){
   $('#homeView').hidden=false;$('#garageView').hidden=true;
+  $('#appHead').classList.remove('in-garage');
   $('#navHome').classList.add('active');$('#navGarage').classList.remove('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function showGarage(){
   garageRender();$('#homeView').hidden=true;$('#garageView').hidden=false;
+  $('#appHead').classList.add('in-garage');
   $('#navHome').classList.remove('active');$('#navGarage').classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
