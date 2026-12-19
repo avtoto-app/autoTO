@@ -778,12 +778,12 @@ function delCar(id){
 function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)exp()}
 const rub=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:Number.isInteger(Number(n))?0:2,maximumFractionDigits:2})+' ₽';
 function logDateLabel(x){
-  const d=typeof x.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)?x.date:'';
+  const d=typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:'';
   return d?d.split('-').reverse().join('.'):'Дата не указана';
 }
 function exp(){
   const L=(S.log||[]).filter(x=>x&&typeof x==='object'),sel=$('#ey'),cur=sel.value;
-  const ys=[...new Set(L.map(x=>typeof x.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)?x.date.slice(0,4):'').filter(Boolean))].sort().reverse();
+  const ys=[...new Set(L.map(x=>typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date.slice(0,4):'').filter(Boolean))].sort().reverse();
   sel.innerHTML='<option value="">Все годы</option>'+ys.map(y=>`<option${y==cur?' selected':''}>${y}</option>`).join('');
   const y=sel.value,sum=a=>a.reduce((t,x)=>t+(Number.isFinite(Number(x.cost))?Math.max(0,Number(x.cost)):0),0),F=L.filter(x=>!y||(typeof x.date==='string'&&x.date.startsWith(y)));
   F.sort($('#es').value=='c'?(a,b)=>(Number(b.cost)||0)-(Number(a.cost)||0):(a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
