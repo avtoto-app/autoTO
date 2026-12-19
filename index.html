@@ -1050,7 +1050,7 @@ function saveIt(id){
   const d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
     const nk=Number(k),costRaw=$('#ic').value.trim(),cost=costRaw===''?0:Number(costRaw),what=($('#iw').value||'').trim();
-    const dm=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(d);
+    const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
     if(!dm){alert('Укажите корректную дату замены');return}
     const year=Number(dm[1]),month=Number(dm[2]),day=Number(dm[3]);
     const leap=year%4===0&&(year%100!==0||year%400===0);
