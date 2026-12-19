@@ -1051,7 +1051,7 @@ if(fresh){
   const recoveryRevision=saveRevision;
   idbGet('data').then(d=>{
     try{
-      if(saveRevision!==recoveryRevision||localStorage.getItem(K))return;
+      if(saveRevision!==recoveryRevision)return;
       if(d&&adopt(JSON.parse(d))){
         save();render();
         alert('Данные восстановлены из резервной копии на этом телефоне.');
