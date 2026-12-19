@@ -1132,7 +1132,7 @@ function saveCar(){
   }
   save();hide();render();garageRender();
 }
-function saveKm(){const v=Number(kmDigits($('#v').value));if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}if(S.gpsSince>=20&&S.kmManual!=null){const r=(v-S.kmManual)/S.gpsSince;if(r>0.9&&r<1.2)S.coef=Math.round(r*1000)/1000}
+function saveKm(){const raw=kmDigits($('#v').value),v=raw===''?NaN:Number(raw);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}if(S.gpsSince>=20&&S.kmManual!=null){const r=(v-S.kmManual)/S.gpsSince;if(r>0.9&&r<1.2)S.coef=Math.round(r*1000)/1000}
   S.kmManual=v;S.gpsSince=0;S.km=v;logKm(v);save();hide();render()}
 function edit(id){
   const i=S.items.find(x=>x.id==id);
