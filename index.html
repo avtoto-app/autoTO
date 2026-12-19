@@ -132,7 +132,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .navinner{width:min(100%,520px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .navbtn{border:0;border-radius:11px;background:transparent;color:var(--mut);padding:9px 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:12px}
 .navbtn.active{background:#2b2618;color:var(--acc)}
-.navico{font-size:17px;line-height:1}
+.navico{width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px}.navico svg{display:block;width:23px;height:23px;overflow:visible}.navbtn{transition:color .18s,background .18s}.navbtn.active .navico svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 35%,transparent))}
 .widebtn{width:100%}
 .empty-state{padding:26px 18px;text-align:center;border:1px dashed #3a444e;border-radius:15px;color:var(--mut);font-size:13px}
 #trip{border-color:#80601f}
@@ -381,8 +381,14 @@ main{padding-bottom:190px}
 
 <nav class="bottomnav">
   <div class="navinner">
-    <button class="navbtn active" id="navHome" onclick="showHome()"><span class="navico">⌂</span>Главная</button>
-    <button class="navbtn" id="navGarage" onclick="showGarage()"><span class="navico">▣</span>Гараж</button>
+    <button class="navbtn active" id="navHome" onclick="showHome()">
+      <span class="navico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 10.1 12 3.8l9.2 6.3"/><path d="M5.2 9.1v10.4h13.6V9.1"/><path d="M8 16.8a4.1 4.1 0 0 1 8.2 0"/><path d="M12.1 13.2 14 15"/></svg></span>
+      Главная
+    </button>
+    <button class="navbtn" id="navGarage" onclick="showGarage()">
+      <span class="navico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 12 4l9.5 6"/><path d="M4.5 9v10.5h15V9"/><path d="M7.2 12h9.6v7.5H7.2z"/><path d="M7.5 14.5h9M7.5 17h9"/></svg></span>
+      Гараж
+    </button>
   </div>
 </nav>
 
