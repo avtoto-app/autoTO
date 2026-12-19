@@ -15,7 +15,7 @@
 <style>
 :root{
  --bg:#0b0e11;--panel:#13181e;--panel2:#191f26;--ink:#f4f6f8;--mut:#8b96a2;
- --line:#28313a;--acc-original:#f2b20e;--acc-metal-current:#c8a15a;--acc:#b89a62;--acc-light:#e6d5aa;--acc-deep:#78613a;--on:#111418;--ok:#39b979;--warn:#e9a83b;--bad:#ed6558;
+ --line:#28313a;--acc-original:#f2b20e;--acc-metal-current:#c8a15a;--acc:#f2b20e;--acc-light:#ffe08a;--acc-deep:#8a5b00;--on:#111418;--ok:#39b979;--warn:#e9a83b;--bad:#ed6558;
  --od:#080a0c;--odt:#f7f8fa;color-scheme:dark;box-sizing:border-box;
  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
@@ -333,19 +333,7 @@ main{padding-bottom:190px}
 }
 
 
-/* AutoTO satin gold preview — original yellow and first metallic gold are preserved */
-.brandmark,.garage-add,.p,.tabs button.on{
-  background:linear-gradient(145deg,#e8d8b2 0%,#cbb47f 28%,#aa8d57 55%,#d9c391 78%,#b89b66 100%);
-  color:#17140e;
-  border:1px solid #ddc99a;
-  box-shadow:inset 0 1px 0 #fff8df55,0 4px 16px #b89a6220;
-}
-.p:hover{filter:brightness(1.045);box-shadow:inset 0 1px 0 #fff8df77,0 5px 18px #b89a6228}
-.navbtn.active{background:linear-gradient(135deg,#30291e,#1d1a15);color:var(--acc-light)}
-.garage-card.active{border-color:#9c8455;box-shadow:inset 0 0 0 1px #d7c18b26,0 7px 22px #00000018}
-.garage-card.active .garage-menu-btn{border-color:#79633d;background:linear-gradient(145deg,#2b261d,#1e1b16);color:var(--acc-light)}
-.now{border-color:#79633d;color:var(--acc-light)}
-.brandmark{text-shadow:0 1px 0 #fff8df66}
+/* AutoTO accent restored to the original warm yellow. Metallic previews remain documented in the theme tokens. */
 
 </style>
   <script src="diagnostics.js"></script>
