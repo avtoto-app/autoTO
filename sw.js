@@ -1,4 +1,4 @@
-const C='autoto-v35',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','icon-512.png','diagnostics.js','images/car-cover.png','images/kia-cerato-2012.png','images/brands/kia.svg','images/brands/bmw.svg','images/brands/mercedes-benz.svg','images/brands/mazda.svg','images/brands/aston-martin.svg','images/brands/hyundai.svg'];
+const C='autoto-v36',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','icon-512.png','diagnostics.js','images/car-cover.png','images/kia-cerato-2012.png','images/brands/kia.svg','images/brands/bmw.svg','images/brands/mercedes-benz.svg','images/brands/mazda.svg','images/brands/aston-martin.svg','images/brands/hyundai.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -14,6 +14,14 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(!local)return;
+  const imageAsset=/\\.(?:png|jpe?g|webp|svg)(?:$|\\?)/i.test(u.pathname);
+  if(imageAsset){
+    e.respondWith(caches.open(C).then(async c=>{
+      const hit=await c.match(e.request);if(hit)return hit;
+      const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r;
+    }).catch(()=>caches.match(e.request).then(hit=>hit||Response.error())));
+    return;
+  }
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request).then(hit=>{
     if(hit)return hit;
     if(e.request.mode==='navigate')return caches.match('index.html');
