@@ -337,6 +337,37 @@ main{padding-bottom:190px}
         </div>
       </div>
     </section>
+    <script>
+    (function(){
+      try{
+        const data=JSON.parse(localStorage.getItem('autoto-v1')||'null');
+        let cars=Array.isArray(data?.cars)?data.cars:(Array.isArray(data?.items)?[data]:[]);
+        if(!cars.length)return;
+        const car=cars.find(c=>String(c.id)===String(data.cur))||cars[0];
+        if(!car)return;
+        const brand=String(car.brand||'').trim(),model=String(car.model||car.car||'').trim();
+        const brandEl=document.getElementById('heroBrand');
+        const carEl=document.getElementById('car');
+        const imageEl=document.getElementById('heroCarImage');
+        const kmEl=document.getElementById('heroKm');
+        const metaEl=document.getElementById('heroMeta');
+        if(brandEl){
+          const logos={'Kia':'kia.svg','Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg','Hyundai':'hyundai.svg'};
+          if(logos[brand]){
+            const img=document.createElement('img');img.alt=brand+' — логотип';img.dataset.brand=brand;img.src='images/brands/'+logos[brand];brandEl.replaceChildren(img);
+          }else brandEl.textContent=brand||'ВАШ АВТОМОБИЛЬ';
+        }
+        if(carEl)carEl.textContent=model||'ВЫБЕРИТЕ МОДЕЛЬ';
+        if(imageEl){
+          const isCerato=brand.toLowerCase()==='kia'&&model.toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(car.year)>=2008&&Number(car.year)<=2013;
+          imageEl.src=isCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
+          imageEl.alt=isCerato?'Kia Cerato II 2012':'Автомобиль, полностью накрытый чёрным сатином';
+        }
+        if(kmEl)kmEl.innerHTML=(car.km==null?'— — —':Math.round(Number(car.km)).toLocaleString('ru-RU'))+' <small>км</small>';
+        if(metaEl)metaEl.textContent=[car.year||'',car.eng?car.eng+' л':'',car.attrs&&car.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
+      }catch(e){}
+    })();
+    </script>
 
     <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
     <div class="stats" role="list" aria-label="Сводка по автомобилю">
