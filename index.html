@@ -2,12 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="АвтоТО">
 <meta name="theme-color" content="#0b0e11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" as="image" href="images/car-cover.png">
+<link rel="preload" as="image" href="images/kia-cerato-2012.png">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
@@ -94,7 +96,7 @@ input,select{display:block;width:100%;min-width:0;min-height:46px;margin-top:5px
 .dd:empty{display:none}
 .opt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#10161b;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:12px;font-size:15px}
 .opt span{color:var(--mut)}
-select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8'><path d='M1 1l6 6 6-6' fill='none' stroke='%238a96a2' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8'><path d='M1 1l6 6 6-6' fill='none' stroke='%238a96a2' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 #gs{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
 #garageView{min-height:55vh}
 .garage-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 22px}
@@ -430,6 +432,9 @@ const DEF=[["Моторное масло",10000,12],["Масляный филь�
 const $=s=>document.querySelector(s),K='autoto-v1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const kmDigits=v=>String(v??'').replace(/[^0-9]/g,'');
+const kmFormat=v=>{const d=kmDigits(v);return d?Number(d).toLocaleString('ru-RU'):''};
+function formatKmField(el){if(!el)return;const start=el.selectionStart??el.value.length,old=el.value,before=kmDigits(old.slice(0,start)).length;el.value=kmFormat(old);let pos=0,count=0;while(pos<el.value.length&&count<before){if(/[0-9]/.test(el.value[pos]))count++;pos++}try{el.setSelectionRange(pos,pos)}catch(e){}}
 let DB=null,RU={},BRANDS=[];
 function parseCars(){
   DB={};RU={};
@@ -737,8 +742,9 @@ function hide(){
   if(pendingCar){S=pendingPrevious||G.cars.find(c=>c.id==G.cur)||G.cars[0];pendingCar=null;pendingPrevious=null;render()}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))hide()});
+document.addEventListener('input',e=>{if(e.target.matches('input[data-km]'))formatKmField(e.target)});
 function mileage(){
-  sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="number" inputmode="numeric" value="${S.km==null?'':Math.round(S.km)}" placeholder="например 148500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="text" inputmode="numeric" data-km value="${S.km==null?'':fmt(S.km)}" placeholder="например 148 500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 const OPT={fuel:['Бензин','Дизель','Гибрид'],turbo:['Нет','Турбо'],gear:['МКПП','АКПП','Вариатор','Робот'],timing:['Цепь','Ремень','Не знаю'],drive:['Передний','Задний','Полный'],use:['Город и пробки','Смешанно','Трасса']};
 const LBL={fuel:'Топливо',turbo:'Наддув',gear:'Коробка передач',timing:'Привод ГРМ',drive:'Привод',use:'Где в основном ездите'};
@@ -1101,7 +1107,7 @@ async function autoToggle(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="number" inputmode="numeric" placeholder="например 148500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
@@ -1109,7 +1115,7 @@ function saveCar(){
   const m=$('#cm').value.trim(),y=parseInt($('#cy').value)||'',e=$('#ce').value.trim(),v=$('#v');
   if(y!==''&&(y<1950||y>new Date().getFullYear()+1)){alert('Проверьте год выпуска');return}
   if(v&&v.value!==''){
-    const k=Number(v.value);
+    const k=Number(kmDigits(v.value));
     if(!Number.isFinite(k)||k<0){alert('Введите корректный неотрицательный пробег');return}
     S.km=k;S.kmManual=k;logKm(k);
   }
@@ -1126,18 +1132,18 @@ function saveCar(){
   }
   save();hide();render();garageRender();
 }
-function saveKm(){const v=parseInt($('#v').value);if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}if(S.gpsSince>=20&&S.kmManual!=null){const r=(v-S.kmManual)/S.gpsSince;if(r>0.9&&r<1.2)S.coef=Math.round(r*1000)/1000}
+function saveKm(){const v=Number(kmDigits($('#v').value));if(isNaN(v)||v<0){alert('Введите пробег числом, например 148500');return}if(S.gpsSince>=20&&S.kmManual!=null){const r=(v-S.kmManual)/S.gpsSince;if(r>0.9&&r<1.2)S.coef=Math.round(r*1000)/1000}
   S.kmManual=v;S.gpsSince=0;S.km=v;logKm(v);save();hide();render()}
 function edit(id){
   const i=S.items.find(x=>x.id==id);
-  sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="number" inputmode="numeric" value="${i.lastKm??''}"></label><label>${esc(costLabel(i.name,i.gen))}, ₽ (необязательно)<input id="ic" type="number" inputmode="decimal" placeholder="например 3500" value="${((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).cost||''}"></label><label>Что поставили (марка, артикул, тип)<input id="iw" autocomplete="off" placeholder="например, Shell Helix 5W-30" value="${esc(((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).what||'')}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label>${GEN[i.name]?'':`<label>Название в родительном падеже (для подписи «Стоимость …»)<input id="ig" autocomplete="off" placeholder="например, шаровых опор" value="${esc(i.gen||'')}"></label>`}<div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
+  sheet(`<h3>${esc(i.name)}</h3>${i.why?`<div class="m2">${esc(i.why)}</div>`:''}<label>Когда меняли<input id="d" type="date" max="${today()}" value="${i.lastDate||''}"></label><label>Пробег при замене, км<input id="k" type="text" inputmode="numeric" data-km value="${i.lastKm==null?'':fmt(i.lastKm)}"></label><label>${esc(costLabel(i.name,i.gen))}, ₽ (необязательно)<input id="ic" type="number" inputmode="decimal" placeholder="например 3500" value="${((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).cost||''}"></label><label>Что поставили (марка, артикул, тип)<input id="iw" autocomplete="off" placeholder="например, Shell Helix 5W-30" value="${esc(((S.log||[]).find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm)||{}).what||'')}"></label><button class="now" onclick="nowRep()">Заменил только что</button><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="${i.km}"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="${i.mo}"></label>${GEN[i.name]?'':`<label>Название в родительном падеже (для подписи «Стоимость …»)<input id="ig" autocomplete="off" placeholder="например, шаровых опор" value="${esc(i.gen||'')}"></label>`}<div class="bt"><button class="p" onclick="saveIt(${i.id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delIt(${i.id})">Удалить расходник</button>`);
 }
-function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=Math.round(S.km);$('#ic').value=''}
+function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=fmt(S.km);$('#ic').value=''}
 function saveIt(id){
   const i=S.items.find(x=>x.id==id);if(!i)return;
   const d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
-    const nk=Number(k),costRaw=$('#ic').value.trim(),cost=costRaw===''?0:Number(costRaw),what=($('#iw').value||'').trim();
+    const nk=Number(kmDigits(k)),costRaw=$('#ic').value.trim(),cost=costRaw===''?0:Number(costRaw),what=($('#iw').value||'').trim();
     const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
     if(!dm){alert('Укажите корректную дату замены');return}
     const year=Number(dm[1]),month=Number(dm[2]),day=Number(dm[3]);
