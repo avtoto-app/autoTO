@@ -179,6 +179,27 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
  #list .it{margin:0}
 }
 
+:root[data-theme="light"] .brandmark{color:#fff}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .top,:root[data-theme="light"] .stat{background:var(--panel);border-color:var(--line);box-shadow:0 6px 20px #17212b0a}
+:root[data-theme="light"] .garage-card{background:linear-gradient(145deg,#fff,#edf1f4);border-color:var(--line);color:var(--ink)}
+:root[data-theme="light"] .garage-brand{color:#65717d}
+:root[data-theme="light"] .garage-card.active .garage-brand{color:var(--acc-deep)}
+:root[data-theme="light"] .garage-menu-btn{background:#edf1f4;color:#53606b;border-color:#d5dde4}
+:root[data-theme="light"] .add-car{background:#fff;color:#65717d;border-color:#aab5bf}
+:root[data-theme="light"] .tabs{background:#e5e9ed;border-color:var(--line)}
+:root[data-theme="light"] .tabs button{color:#64717d}
+:root[data-theme="light"] .s{background:#e8edf1;color:#26323c;border-color:#cbd4dc}
+:root[data-theme="light"] .it{background:#fff;color:var(--ink);border-color:var(--line)}
+:root[data-theme="light"] .it:hover{background:#f5f7f9}
+:root[data-theme="light"] input,:root[data-theme="light"] select{background:#fff;color:var(--ink);border-color:#cbd4dc}
+:root[data-theme="light"] .opt{background:#fff;color:var(--ink)}
+:root[data-theme="light"] .bottomnav{background:#ffffffed;border-color:var(--line)}
+:root[data-theme="light"] .navbtn.active{background:#f8edcf;color:#916800}
+:root[data-theme="light"] #sh{background:#fff;border-color:var(--line)}
+:root[data-theme="light"] .settings-btn{background:#fff;color:var(--ink)}
+:root[data-theme="light"] .hero-carname,:root[data-theme="light"] .hero-km{color:#18212a}
+:root[data-theme="light"] .hero-brand{color:#64717d}
+
 /* AutoTO visual refinement — responsive system */
 .stats-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 9px}
 .stats-head>span:first-child{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#aab3bc}
@@ -763,8 +784,8 @@ function render(){
   $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
 }
 function sheet(h){$('#sh').innerHTML=h;$('#ov').setAttribute('role','presentation');$('#sh').setAttribute('role','dialog');$('#sh').setAttribute('aria-modal','true');$('#ov').classList.add('on');const first=$('#sh input, #sh select, #sh button');if(first)setTimeout(()=>first.focus({preventScroll:true}),30)}
-const THEME_PRESETS={midnight:{label:"Midnight",bg:"#0b0e11",panel:"#13181e",panel2:"#191f26",ink:"#f4f6f8",mut:"#8b96a2",line:"#28313a",acc:"#f2b20e",light:"#ffe08a",deep:"#8a5b00"},graphite:{label:"Graphite",bg:"#101214",panel:"#1a1d20",panel2:"#24282c",ink:"#f0f1f2",mut:"#9ba2a9",line:"#343a40",acc:"#b9c3cc",light:"#edf2f6",deep:"#65717c"},carbon:{label:"Carbon",bg:"#090b0e",panel:"#11161c",panel2:"#1a222b",ink:"#f4f7fa",mut:"#8b9aaa",line:"#263442",acc:"#42b8d5",light:"#a5eaff",deep:"#17677e"}};
-function applyTheme(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}const key=THEME_PRESETS[saved.preset]?saved.preset:"midnight",t=THEME_PRESETS[key],root=document.documentElement;root.dataset.theme=key;root.style.setProperty("--bg",t.bg);root.style.setProperty("--panel",t.panel);root.style.setProperty("--panel2",t.panel2);root.style.setProperty("--ink",t.ink);root.style.setProperty("--mut",t.mut);root.style.setProperty("--line",t.line);root.style.setProperty("--acc",saved.accent||t.acc);root.style.setProperty("--acc-light",t.light);root.style.setProperty("--acc-deep",t.deep);root.style.colorScheme="dark"}
+const THEME_PRESETS={midnight:{label:"Midnight",bg:"#0b0e11",panel:"#13181e",panel2:"#191f26",ink:"#f4f6f8",mut:"#8b96a2",line:"#28313a",acc:"#f2b20e",light:"#ffe08a",deep:"#8a5b00"},graphite:{label:"Graphite",bg:"#101214",panel:"#1a1d20",panel2:"#24282c",ink:"#f0f1f2",mut:"#9ba2a9",line:"#343a40",acc:"#b9c3cc",light:"#edf2f6",deep:"#65717c"},carbon:{label:"Carbon",bg:"#090b0e",panel:"#11161c",panel2:"#1a222b",ink:"#f4f7fa",mut:"#8b9aaa",line:"#263442",acc:"#42b8d5",light:"#a5eaff",deep:"#17677e"},light:{label:"Light",bg:"#f2f4f6",panel:"#ffffff",panel2:"#e9edf1",ink:"#18212a",mut:"#64717d",line:"#d7dee5",acc:"#d59a00",light:"#ffe6a3",deep:"#805b00"}};
+function applyTheme(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}const key=THEME_PRESETS[saved.preset]?saved.preset:"midnight",t=THEME_PRESETS[key],root=document.documentElement;root.dataset.theme=key;root.style.setProperty("--bg",t.bg);root.style.setProperty("--panel",t.panel);root.style.setProperty("--panel2",t.panel2);root.style.setProperty("--ink",t.ink);root.style.setProperty("--mut",t.mut);root.style.setProperty("--line",t.line);root.style.setProperty("--acc",saved.accent||t.acc);root.style.setProperty("--acc-light",t.light);root.style.setProperty("--acc-deep",t.deep);root.style.colorScheme=key==="light"?"light":"dark"}
 function saveTheme(preset,accent){localStorage.setItem("autoto-theme",JSON.stringify({preset:preset,accent:accent||""}));applyTheme()}
 function settingsSheet(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}const preset=THEME_PRESETS[saved.preset]?saved.preset:"midnight",accent=saved.accent||THEME_PRESETS[preset].acc;const choices=Object.keys(THEME_PRESETS).map(function(id){const t=THEME_PRESETS[id];return '<button class="theme-choice '+(id===preset?"selected":"")+'" onclick="chooseTheme(\''+id+'\')"><span class="theme-preview '+id+'"><i></i><i></i><i></i></span><b>'+t.label+'</b>'+(id===preset?"<small>Выбрана</small>":"")+"</button>"}).join("");sheet('<div class="settings-title"><div><div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h3>Настройки</h3></div><button class="settings-close" onclick="hide()" aria-label="Закрыть">×</button></div><div class="settings-section"><h3>Оформление</h3><div class="settings-theme-grid">'+choices+'</div><label class="color-label" for="customAccent">Свой акцентный цвет</label><div class="color-picker-row"><input id="customAccent" type="color" value="'+accent+'" oninput="customThemeColor(this.value)"><span id="customAccentValue">'+accent.toUpperCase()+'</span><button class="s" onclick="resetThemeColor()">Сбросить</button></div><p class="m2">Цвет применяется к основным акцентам, кнопкам и активным элементам. Выбор сохраняется на этом устройстве.</p></div><div class="settings-section"><h3>Другие настройки</h3><div class="settings-placeholder"><span>Уведомления</span><small>Настроим следующим этапом</small></div><div class="settings-placeholder"><span>Аккаунт и синхронизация</span><small>Настроим следующим этапом</small></div><div class="settings-placeholder"><span>О приложении</span><small>Информация и поддержка</small></div></div>')}
 function chooseTheme(id){if(!THEME_PRESETS[id])return;saveTheme(id,"");settingsSheet()}
