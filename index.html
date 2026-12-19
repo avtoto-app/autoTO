@@ -496,7 +496,7 @@ function garageRender(){
       <div class="garage-year">${c.year?esc(c.year)+' год выпуска':'Год не указан'}</div>
       <div class="garage-km">${km}</div>
     </div>`;
-  }).join('')+`<button class="add-car" onclick="addGarageCar()"><strong>＋</strong> Добавить автомобиль</button>`;
+  }).join('');
 }
 function garageCarMenu(id){
   const c=G.cars.find(x=>x.id==id);if(!c)return;
