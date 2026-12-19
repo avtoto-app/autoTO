@@ -407,10 +407,10 @@ let G=null,S=null,pendingCar=null,pendingPrevious=null;
 try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
 const fresh=!G||!validBackup(G);if(fresh)G=null;
 const newCar=id=>({id,car:'',km:null,next:DEF.length+1,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null})),log:[],h:[]});
-if(G&&G.items){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
+if(G&&!Array.isArray(G.cars)&&Array.isArray(G.items)){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
-G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);c.lid=Math.max(c.lid||0,...c.log.map(x=>+x.id||0),0)});G.nid=Math.max(G.nid||1,...G.cars.map(c=>(+c.id||0)+1));
-S=G.cars.find(c=>c.id==G.cur)||G.cars[0];
+let startupNextCarId=Math.max(1,...G.cars.map(c=>(Number(c.id)||0)+1));const startupCarIds=new Set();G.cars.forEach(c=>{let id=Number(c.id);if(!Number.isInteger(id)||id<1||startupCarIds.has(id)){while(startupCarIds.has(startupNextCarId))startupNextCarId++;id=startupNextCarId++}c.id=id;startupCarIds.add(id);if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);c.lid=Math.max(c.lid||0,...c.log.map(x=>+x.id||0),0)});G.nid=Math.max(G.nid||1,...G.cars.map(c=>(+c.id||0)+1));
+S=G.cars.find(c=>c.id==G.cur)||G.cars[0];G.cur=S.id;
 let saveRevision=0,storageWarned=false;
 const save=()=>{
   saveRevision++;
@@ -884,9 +884,10 @@ function validBackup(g){
 function adopt(source){
   if(!validBackup(source))return false;
   let g=JSON.parse(JSON.stringify(source));
-  if(g.items){const o=g;g={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
+  if(!Array.isArray(g.cars)&&Array.isArray(g.items)){const o=g;g={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
+  let nextCarId=Math.max(1,...g.cars.map(c=>(Number(c.id)||0)+1));const usedCarIds=new Set();
   g.cars.forEach((c,n)=>{
-    if(!Number.isInteger(Number(c.id))||Number(c.id)<1)c.id=n+1;
+    let id=Number(c.id);if(!Number.isInteger(id)||id<1||usedCarIds.has(id)){while(usedCarIds.has(nextCarId))nextCarId++;id=nextCarId++}c.id=id;usedCarIds.add(id);
     if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');
     c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];
     c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);
