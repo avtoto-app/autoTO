@@ -325,7 +325,7 @@ main{padding-bottom:190px}
       <div class="hero-brand" id="heroBrand"></div>
       <div class="hero-carname" id="car" onclick="carSheet()">ВЫБЕРИТЕ МОДЕЛЬ</div>
       <div class="hero-visual">
-        <img id="heroCarImage" src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином" onerror="this.onerror=null;this.src=\'images/car-cover.png\'">
+        <img id="heroCarImage" loading="eager" fetchpriority="high" decoding="async" src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином" onerror="this.onerror=null;this.src=\'images/car-cover.png\'">
       </div>
       <div class="hero-info">
         <div class="hero-meta" id="heroMeta">Нажмите на название, чтобы изменить автомобиль</div>
@@ -505,7 +505,7 @@ function garageRender(){
     const photo=carImageFor(c);
     return `<div class="garage-card ${c.id==S.id?'active':''}" role="button" tabindex="0" aria-label="${esc(c.car||'Автомобиль')}, ${c.id==S.id?'текущий автомобиль':'открыть автомобиль'}" onclick="chooseGarageCar(${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseGarageCar(${c.id})}">
       <div class="garage-card-top"><span class="garage-brand">${brand}</span><button type="button" class="garage-menu-btn" aria-label="Действия с автомобилем" title="Действия" onclick="event.stopPropagation();garageCarMenu(${c.id})">⋯</button></div>
-      <div class="garage-visual"><img class="${photo.real?'real-car':''}" src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy" onerror="this.onerror=null;this.src='images/car-cover.png';this.classList.remove('real-car')"></div>
+      <div class="garage-visual"><img class="${photo.real?'real-car':''}" src="${photo.src}" alt="${esc(photo.alt)}" loading="eager" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='images/car-cover.png';this.classList.remove('real-car')"></div>
       <div class="garage-name">${model||brand}</div>
       <div class="garage-year">${c.year?esc(c.year)+' год выпуска':'Год не указан'}</div>
       <div class="garage-km">${km}</div>
@@ -657,8 +657,16 @@ function carImageFor(c){
   const kiaCeratoII=String(c.brand||'').toLowerCase()==='kia'&&String(c.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(c.year)>=2008&&Number(c.year)<=2013;
   return kiaCeratoII?{src:'images/kia-cerato-2012.png',alt:'Kia Cerato II 2012',real:true}:{src:'images/car-cover.png',alt:'Автомобиль, полностью накрытый чёрным сатином',real:false};
 }
+function preloadCarAssets(){
+  const urls=new Set(G.cars.map(c=>carImageFor(c).src));
+  urls.add(carImageFor(S).src);
+  urls.forEach(src=>{const img=new Image();img.decoding='async';img.src=src;});
+  const localLogos={Kia:'kia.svg',Mazda:'mazda.svg','Aston Martin':'aston-martin.svg',BMW:'bmw.svg','Mercedes-Benz':'mercedes-benz.svg',Hyundai:'hyundai.svg'};
+  G.cars.forEach(c=>{const file=localLogos[c.brand];if(file){const img=new Image();img.decoding='async';img.src='images/brands/'+file;}});
+}
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
+  preloadCarAssets();
   renderBrandLogo(S.brand);
   const heroImage=carImageFor(S),heroCarImage=$('#heroCarImage');
   heroCarImage.src=heroImage.src;
