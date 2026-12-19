@@ -200,6 +200,31 @@ select{-webkit-appearance:none!important;appearance:none!important;background-co
 :root[data-theme="light"] .hero-carname,:root[data-theme="light"] .hero-km{color:#18212a}
 :root[data-theme="light"] .hero-brand{color:#64717d}
 
+/* Light theme fixes: keep the silk-covered placeholder visible and remove the dark halo behind the hero model name. */
+:root[data-theme="light"] .garage-visual:has(img:not(.real-car)){
+ background:radial-gradient(ellipse at center,#252c34 0%,#151a20 68%,#101419 100%);
+ border:1px solid #d5dce3;
+ border-radius:13px;
+ overflow:hidden;
+}
+:root[data-theme="light"] .garage-visual img:not(.real-car){
+ mix-blend-mode:screen;
+}
+:root[data-theme="light"] .hero-visual img:not(.real-car){
+ mix-blend-mode:screen;
+}
+:root[data-theme="light"] .hero.kia-cerato .hero-carname{
+ color:#18212a;
+ text-shadow:none;
+ background:transparent;
+}
+:root[data-theme="light"] .hero.kia-cerato .hero-carname:after{
+ color:#18212a;
+ text-shadow:none;
+ background:transparent;
+}
+
+
 /* Carbon theme: subtle woven carbon-fiber texture, not just darker Midnight. */
 :root[data-theme="carbon"] body{
  background-color:#090b0e;
