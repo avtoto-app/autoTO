@@ -1050,12 +1050,12 @@ function saveIt(id){
   const d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
     const nk=Number(k),cost=Math.max(0,parseFloat($('#ic').value)||0),what=($('#iw').value||'').trim();
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)||Number.isNaN(new Date(d+'T00:00:00').getTime())){alert('Укажите корректную дату замены');return}
+    const parsedDate=new Date(d+'T00:00:00');if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==d){alert('Укажите корректную дату замены');return}
     if(!Number.isFinite(nk)||nk<0){alert('Пробег при замене должен быть неотрицательным числом');return}
     if(d>today()){alert('Дата замены не может быть в будущем');return}
     if(S.km!=null&&nk>S.km){alert('Пробег при замене не может превышать текущий пробег автомобиля');return}
     S.log=S.log||[];
-    const o=S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&Number(e.km)==Number(i.lastKm));
+    const o=i.lastDate&&i.lastKm!=null?S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&Number(e.km)==Number(i.lastKm)):null;
     if(o){o.date=d;o.km=nk;o.cost=cost;o.what=what;o.name=i.name}
     else S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost,what});
     i.lastDate=d;i.lastKm=nk}
