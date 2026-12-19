@@ -227,6 +227,24 @@ button:disabled{opacity:.48;cursor:not-allowed}
   .hero-actions{max-width:560px}
 }
 
+
+/* AutoTO final mobile pass — screenshot review */
+@media(max-width:680px){
+  main{padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+  .hero-info{margin-top:195px}
+  .hero{min-height:330px}
+  .hero-actions{margin-top:11px}
+  .hero-actions button{min-height:44px}
+  .stats{margin-bottom:18px}
+  .stat{flex-basis:90%}
+  .sectionhead{margin-top:20px;margin-bottom:12px}
+  .bottomnav{padding:6px 14px calc(6px + env(safe-area-inset-bottom,0px))}
+  .navbtn{min-height:40px}
+}
+@media(max-width:390px){
+  .stat{flex-basis:94%}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
