@@ -414,6 +414,7 @@ S=G.cars.find(c=>c.id==G.cur)||G.cars[0];
 let saveRevision=0,storageWarned=false;
 const save=()=>{
   saveRevision++;
+  G._savedAt=Math.max(Date.now(),(Number(G._savedAt)||0)+1);
   let snapshot='';
   let localOK=false;
   try{
@@ -1047,14 +1048,17 @@ $('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
 $('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
 if(NATIVE&&G.autoOn)autoStart().catch(()=>{G.autoOn=0;save()});
 try{navigator.storage.persist()}catch(e){}
-if(fresh){
+{
   const recoveryRevision=saveRevision;
+  const localSavedAt=Number(G._savedAt)||0;
   idbGet('data').then(d=>{
     try{
-      if(saveRevision!==recoveryRevision)return;
-      if(d&&adopt(JSON.parse(d))){
+      if(saveRevision!==recoveryRevision||typeof d!=='string')return;
+      const disk=JSON.parse(d);
+      const diskSavedAt=Number(disk&&disk._savedAt)||0;
+      if(validBackup(disk)&&(fresh||diskSavedAt>localSavedAt)&&adopt(disk)){
         save();render();
-        alert('Данные восстановлены из резервной копии на этом телефоне.');
+        if(fresh)alert('Данные восстановлены из резервной копии на этом телефоне.');
       }
     }catch(e){console.error('AutoTO: local recovery failed',e)}
   });
