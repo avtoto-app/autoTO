@@ -405,13 +405,35 @@ function pick(k,v){
 }
 let G=null,S=null,pendingCar=null,pendingPrevious=null;
 try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
-const fresh=!G;
+const fresh=!G||!validBackup(G);if(fresh)G=null;
 const newCar=id=>({id,car:'',km:null,next:DEF.length+1,items:DEF.map((d,n)=>({id:n+1,name:d[0],km:d[1],mo:d[2],lastKm:null,lastDate:null})),log:[],h:[]});
 if(G&&G.items){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
 G.cars.forEach(c=>{if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');c.items=c.items||[];c.log=c.log||[];c.h=c.h||[];c.next=Math.max(c.next||1,...c.items.map(i=>(+i.id||0)+1),1);c.lid=Math.max(c.lid||0,...c.log.map(x=>+x.id||0),0)});G.nid=Math.max(G.nid||1,...G.cars.map(c=>(+c.id||0)+1));
 S=G.cars.find(c=>c.id==G.cur)||G.cars[0];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}idbSet('data',JSON.stringify(G));clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500);clearTimeout(window._cp);window._cp=setTimeout(cloudPush,3000)};
+let saveRevision=0,storageWarned=false;
+const save=()=>{
+  saveRevision++;
+  let snapshot='';
+  let localOK=false;
+  try{
+    snapshot=JSON.stringify(G);
+    localStorage.setItem(K,snapshot);
+    localOK=true;
+  }catch(e){
+    console.error('AutoTO: localStorage save failed',e);
+    if(!snapshot){try{snapshot=JSON.stringify(G)}catch(x){}}
+  }
+  const diskWrite=snapshot?idbSet('data',snapshot):Promise.resolve(false);
+  diskWrite.then(idbOK=>{
+    if(!localOK&&!idbOK&&!storageWarned){
+      storageWarned=true;
+      alert('Не удалось сохранить данные на этом устройстве. Освободите место в Safari и создайте резервную копию АвтоТО.');
+    }
+  }).catch(e=>console.error('AutoTO: IndexedDB save failed',e));
+  clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500);
+  clearTimeout(window._cp);window._cp=setTimeout(async()=>{if(G.cloud){const ok=await cloudPush();if(!ok)console.warn('AutoTO: cloud backup update failed; local data is still retained.')}},3000);
+};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const mt=r=>r>=1?Math.round(r)+' мес':Math.max(0,Math.round(r*30))+' дн';
 function info(i){
@@ -795,8 +817,51 @@ function tripStop(ok){
   const d=trip.d;trip=null;$('#trip').hidden=true;
   if(ok&&d>=0.1){const add=d*(S.coef||1);S.km=+(S.km+add).toFixed(2);S.gpsSince=(S.gpsSince||0)+d;logKm(S.km);save();render();alert('Добавлено к пробегу: '+add.toFixed(1)+' км')}
 }
-const idbSet=(k,v)=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const t=r.result.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=ok;t.onerror=ok};r.onerror=ok}catch(e){ok()}});
-const idbGet=k=>new Promise(ok=>{try{const r=indexedDB.open('autoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{const q=r.result.transaction('s').objectStore('s').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()};r.onerror=()=>ok()}catch(e){ok()}});
+const idbSet=(k,v)=>new Promise(resolve=>{
+  let req;
+  try{
+    if(!('indexedDB' in window)){resolve(false);return}
+    req=indexedDB.open('autoto',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('s'))req.result.createObjectStore('s')};
+    req.onerror=()=>resolve(false);
+    req.onblocked=()=>resolve(false);
+    req.onsuccess=()=>{
+      const db=req.result;
+      db.onversionchange=()=>db.close();
+      let tx;
+      try{
+        tx=db.transaction('s','readwrite');
+        tx.objectStore('s').put(v,k);
+        tx.oncomplete=()=>{db.close();resolve(true)};
+        tx.onerror=()=>{db.close();resolve(false)};
+        tx.onabort=()=>{db.close();resolve(false)};
+      }catch(e){db.close();resolve(false)}
+    };
+  }catch(e){resolve(false)}
+});
+const idbGet=k=>new Promise(resolve=>{
+  let req;
+  try{
+    if(!('indexedDB' in window)){resolve(undefined);return}
+    req=indexedDB.open('autoto',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('s'))req.result.createObjectStore('s')};
+    req.onerror=()=>resolve(undefined);
+    req.onblocked=()=>resolve(undefined);
+    req.onsuccess=()=>{
+      const db=req.result;
+      db.onversionchange=()=>db.close();
+      let tx,q;
+      try{
+        tx=db.transaction('s','readonly');q=tx.objectStore('s').get(k);
+        q.onsuccess=()=>resolve(q.result);
+        q.onerror=()=>resolve(undefined);
+        tx.oncomplete=()=>db.close();
+        tx.onerror=()=>{db.close();resolve(undefined)};
+        tx.onabort=()=>{db.close();resolve(undefined)};
+      }catch(e){db.close();resolve(undefined)}
+    };
+  }catch(e){resolve(undefined)}
+});
 function validBackup(g){
   if(!g||typeof g!=='object')return false;
   const cars=Array.isArray(g.cars)?g.cars:(Array.isArray(g.items)?[g]:null);
@@ -982,7 +1047,18 @@ $('#list').onclick=e=>{const b=e.target.closest('.it');if(b)edit(b.dataset.id)};
 $('#ov').onclick=e=>{if(e.target.id=='ov')hide()};
 if(NATIVE&&G.autoOn)autoStart().catch(()=>{G.autoOn=0;save()});
 try{navigator.storage.persist()}catch(e){}
-if(fresh)idbGet('data').then(d=>{try{if(d&&adopt(JSON.parse(d))){save();render();alert('Данные восстановлены из копии на этом телефоне.')}}catch(e){}});
+if(fresh){
+  const recoveryRevision=saveRevision;
+  idbGet('data').then(d=>{
+    try{
+      if(saveRevision!==recoveryRevision||localStorage.getItem(K))return;
+      if(d&&adopt(JSON.parse(d))){
+        save();render();
+        alert('Данные восстановлены из резервной копии на этом телефоне.');
+      }
+    }catch(e){console.error('AutoTO: local recovery failed',e)}
+  });
+}
 if('serviceWorker' in navigator){
   let updateReloaded=sessionStorage.getItem('autoto-sw-reloaded')==='1';
   if(updateReloaded)sessionStorage.removeItem('autoto-sw-reloaded');
