@@ -411,10 +411,12 @@ if(G&&!Array.isArray(G.cars)&&Array.isArray(G.items)){const o=G;G={cars:[Object.
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
 function normalizeCarData(c){
   c.items=Array.isArray(c.items)?c.items:[];c.log=Array.isArray(c.log)?c.log:[];c.h=Array.isArray(c.h)?c.h:[];
+  const itemKeep=new Set();c.items.forEach(i=>{const id=Number(i.id);if(Number.isInteger(id)&&id>0&&!itemKeep.has(id))itemKeep.add(id)});
   const itemIds=new Set();let nextItemId=1;
-  c.items.forEach(i=>{let id=Number(i.id);if(!Number.isInteger(id)||id<1||itemIds.has(id)){while(itemIds.has(nextItemId))nextItemId++;id=nextItemId++}i.id=id;itemIds.add(id);nextItemId=Math.max(nextItemId,id+1)});
+  c.items.forEach(i=>{let id=Number(i.id);if(!Number.isInteger(id)||id<1||itemIds.has(id)){while(itemKeep.has(nextItemId)||itemIds.has(nextItemId))nextItemId++;id=nextItemId++}i.id=id;itemIds.add(id);nextItemId=Math.max(nextItemId,id+1)});
+  const logKeep=new Set();c.log.forEach(x=>{const id=Number(x.id);if(Number.isInteger(id)&&id>0&&!logKeep.has(id))logKeep.add(id)});
   const logIds=new Set();let nextLogId=1;
-  c.log.forEach(x=>{let id=Number(x.id);if(!Number.isInteger(id)||id<1||logIds.has(id)){while(logIds.has(nextLogId))nextLogId++;id=nextLogId++}x.id=id;logIds.add(id);nextLogId=Math.max(nextLogId,id+1)});
+  c.log.forEach(x=>{let id=Number(x.id);if(!Number.isInteger(id)||id<1||logIds.has(id)){while(logKeep.has(nextLogId)||logIds.has(nextLogId))nextLogId++;id=nextLogId++}x.id=id;logIds.add(id);nextLogId=Math.max(nextLogId,id+1)});
   c.next=Math.max(Number(c.next)||1,nextItemId);c.lid=Math.max(Number(c.lid)||0,nextLogId-1);
 }
 let startupNextCarId=Math.max(1,...G.cars.map(c=>(Number(c.id)||0)+1));const startupCarIds=new Set();G.cars.forEach(c=>{let id=Number(c.id);if(!Number.isInteger(id)||id<1||startupCarIds.has(id)){while(startupCarIds.has(startupNextCarId))startupNextCarId++;id=startupNextCarId++}c.id=id;startupCarIds.add(id);if(c.brand)c.car=[c.brand,c.model].filter(Boolean).join(' ');normalizeCarData(c)});G.nid=Math.max(Number(G.nid)||1,...G.cars.map(c=>(+c.id||0)+1));
