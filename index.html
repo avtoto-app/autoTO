@@ -22,11 +22,11 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
-body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;background:radial-gradient(ellipse at 50% -15%,rgba(242,178,14,.10),transparent 42%),var(--bg)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 42%),var(--bg)}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 main{width:min(100%,1040px);margin:0 auto;padding:22px 22px 110px}
-.apphead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 25px}
+.apphead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 25px}.head-actions{display:flex;align-items:center;gap:9px}.settings-btn{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);font-size:27px;line-height:1;padding:0}.settings-btn:active{background:var(--panel2);transform:scale(.97)}
 .brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:850;letter-spacing:.02em}
 .brandmark{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:var(--acc);color:#111;font-size:19px;font-weight:950;box-shadow:0 5px 22px #f2b20e30}
 .headright{display:flex;align-items:center;gap:9px}
@@ -86,7 +86,7 @@ h3{margin:0 0 8px;font-size:19px}
 #ov{display:none;position:fixed;inset:0;background:#000b;align-items:flex-end;justify-content:center;z-index:50;backdrop-filter:blur(5px)}
 #ov.on{display:flex}
 #sh{background:#171d23;border:1px solid #303943;border-bottom:0;width:100%;max-width:620px;margin:0 auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;box-shadow:0 -15px 50px #0008}
-#sh h3{margin:0 0 8px;font-size:20px}
+#sh h3{margin:0 0 8px;font-size:20px}.settings-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.settings-title .eyebrow{margin:0 0 4px}.settings-close{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--ink);font-size:25px}.settings-section{padding:16px 0;border-top:1px solid var(--line)}.settings-section>h3{font-size:16px;margin-bottom:12px}.settings-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.theme-choice{min-width:0;padding:9px 7px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left}.theme-choice.selected{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.theme-choice b{font-size:12px}.theme-choice small{font-size:10px;color:var(--acc)}.theme-preview{height:48px;border-radius:8px;display:flex;align-items:center;gap:4px;padding:7px;background:#0b0e11}.theme-preview i{height:25px;flex:1;border-radius:4px;background:#252b32}.theme-preview i:first-child{background:#f2b20e}.theme-preview.graphite{background:#101214}.theme-preview.graphite i{background:#343a40}.theme-preview.graphite i:first-child{background:#b9c3cc}.theme-preview.carbon{background:#090b0e}.theme-preview.carbon i{background:#263442}.theme-preview.carbon i:first-child{background:#42b8d5}.color-label{margin-top:17px}.color-picker-row{display:flex;align-items:center;gap:10px;margin-top:7px}.color-picker-row input[type=color]{width:49px;min-width:49px;height:46px;min-height:46px;padding:4px;margin:0;border-radius:10px}.color-picker-row span{font:700 12px ui-monospace,monospace;color:var(--ink);flex:1}.color-picker-row .s{min-height:40px;padding:8px 11px}.settings-placeholder{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent);font-size:13px}.settings-placeholder small{color:var(--mut);text-align:right;font-size:11px}
 label{display:block;font-size:13px;color:var(--mut);margin:12px 0 0}
 input,select{display:block;width:100%;min-width:0;min-height:46px;margin-top:5px;font-size:16px;font-family:inherit;color:var(--ink);background:#0e1318;border:1px solid #303a44;border-radius:10px;padding:11px}
 .bt{display:flex;gap:8px;margin-top:17px}.bt .p{flex:1}
@@ -342,7 +342,7 @@ main{padding-bottom:190px}
 <main>
   <header class="apphead" id="appHead">
     <div class="brand"><div class="brandmark">A</div><span>АВТО<span style="color:var(--acc)">ТО</span></span></div>
-    <button class="garage-add" type="button" aria-label="Добавить автомобиль" title="Добавить автомобиль" onclick="addGarageCar()">+</button>
+    <div class="head-actions"><button class="settings-btn" type="button" aria-label="Настройки" title="Настройки" onclick="settingsSheet()">⋯</button><button class="garage-add" type="button" aria-label="Добавить автомобиль" title="Добавить автомобиль" onclick="addGarageCar()">+</button></div>
   </header>
 
   <select id="gs" onchange="switchCar(this.value)" aria-label="Гараж"></select>
@@ -763,6 +763,13 @@ function render(){
   $('#list').innerHTML=L.map(({i,f})=>`<button class="it ${f.c}" data-id="${i.id}"><div class="r"><b>${esc(i.name)}</b><span class="b ${f.c}">${lab[f.c]}</span></div><div class="bar"><i class="${f.c}" style="width:${Math.max(0,Math.min(1,f.p))*100}%"></i></div><div class="m">${f.t}</div>${i.lastKm!=null?`<div class="m2">Меняли ${i.lastDate.split('-').reverse().join('.')} на ${fmt(i.lastKm)} км</div>`:''}</button>`).join('');
 }
 function sheet(h){$('#sh').innerHTML=h;$('#ov').setAttribute('role','presentation');$('#sh').setAttribute('role','dialog');$('#sh').setAttribute('aria-modal','true');$('#ov').classList.add('on');const first=$('#sh input, #sh select, #sh button');if(first)setTimeout(()=>first.focus({preventScroll:true}),30)}
+const THEME_PRESETS={midnight:{label:"Midnight",bg:"#0b0e11",panel:"#13181e",panel2:"#191f26",ink:"#f4f6f8",mut:"#8b96a2",line:"#28313a",acc:"#f2b20e",light:"#ffe08a",deep:"#8a5b00"},graphite:{label:"Graphite",bg:"#101214",panel:"#1a1d20",panel2:"#24282c",ink:"#f0f1f2",mut:"#9ba2a9",line:"#343a40",acc:"#b9c3cc",light:"#edf2f6",deep:"#65717c"},carbon:{label:"Carbon",bg:"#090b0e",panel:"#11161c",panel2:"#1a222b",ink:"#f4f7fa",mut:"#8b9aaa",line:"#263442",acc:"#42b8d5",light:"#a5eaff",deep:"#17677e"}};
+function applyTheme(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}const key=THEME_PRESETS[saved.preset]?saved.preset:"midnight",t=THEME_PRESETS[key],root=document.documentElement;root.dataset.theme=key;root.style.setProperty("--bg",t.bg);root.style.setProperty("--panel",t.panel);root.style.setProperty("--panel2",t.panel2);root.style.setProperty("--ink",t.ink);root.style.setProperty("--mut",t.mut);root.style.setProperty("--line",t.line);root.style.setProperty("--acc",saved.accent||t.acc);root.style.setProperty("--acc-light",t.light);root.style.setProperty("--acc-deep",t.deep);root.style.colorScheme="dark"}
+function saveTheme(preset,accent){localStorage.setItem("autoto-theme",JSON.stringify({preset:preset,accent:accent||""}));applyTheme()}
+function settingsSheet(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}const preset=THEME_PRESETS[saved.preset]?saved.preset:"midnight",accent=saved.accent||THEME_PRESETS[preset].acc;const choices=Object.keys(THEME_PRESETS).map(function(id){const t=THEME_PRESETS[id];return '<button class="theme-choice '+(id===preset?"selected":"")+'" onclick="chooseTheme(\''+id+'\')"><span class="theme-preview '+id+'"><i></i><i></i><i></i></span><b>'+t.label+'</b>'+(id===preset?"<small>Выбрана</small>":"")+"</button>"}).join("");sheet('<div class="settings-title"><div><div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h3>Настройки</h3></div><button class="settings-close" onclick="hide()" aria-label="Закрыть">×</button></div><div class="settings-section"><h3>Оформление</h3><div class="settings-theme-grid">'+choices+'</div><label class="color-label" for="customAccent">Свой акцентный цвет</label><div class="color-picker-row"><input id="customAccent" type="color" value="'+accent+'" oninput="customThemeColor(this.value)"><span id="customAccentValue">'+accent.toUpperCase()+'</span><button class="s" onclick="resetThemeColor()">Сбросить</button></div><p class="m2">Цвет применяется к основным акцентам, кнопкам и активным элементам. Выбор сохраняется на этом устройстве.</p></div><div class="settings-section"><h3>Другие настройки</h3><div class="settings-placeholder"><span>Уведомления</span><small>Настроим следующим этапом</small></div><div class="settings-placeholder"><span>Аккаунт и синхронизация</span><small>Настроим следующим этапом</small></div><div class="settings-placeholder"><span>О приложении</span><small>Информация и поддержка</small></div></div>')}
+function chooseTheme(id){if(!THEME_PRESETS[id])return;saveTheme(id,"");settingsSheet()}
+function customThemeColor(value){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}saveTheme(saved.preset||"midnight",value);const out=$("#customAccentValue");if(out)out.textContent=value.toUpperCase()}
+function resetThemeColor(){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}saveTheme(saved.preset||"midnight","");settingsSheet()}
 function hide(){
   $('#ov').classList.remove('on');
   if(pendingCar){S=pendingPrevious||G.cars.find(c=>c.id==G.cur)||G.cars[0];pendingCar=null;pendingPrevious=null;render()}
@@ -1241,6 +1248,7 @@ if('serviceWorker' in navigator){
   }).catch(()=>{});
   if(PUSH_URL&&!NATIVE){$('#pn').style.display='block';if(G.push)$('#pn').textContent='Уведомления включены'}
 }
+applyTheme();
 render();
 
 </script>
