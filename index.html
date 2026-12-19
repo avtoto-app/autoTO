@@ -777,19 +777,37 @@ function delCar(id){
 }
 function tab(n){$('#v1').hidden=n!=1;$('#v2').hidden=n!=2;$('#t1').classList.toggle('on',n==1);$('#t2').classList.toggle('on',n==2);if(n==2)exp()}
 const rub=n=>fmt(n)+' ₽';
-function exp(){
-  const L=S.log||[],sel=$('#ey'),cur=sel.value,ys=[...new Set(L.map(x=>x.date.slice(0,4)))].sort().reverse();
-  sel.innerHTML='<option value="">Все годы</option>'+ys.map(y=>`<option${y==cur?' selected':''}>${y}</option>`).join('');
-  const y=sel.value,sum=a=>a.reduce((t,x)=>t+(x.cost||0),0),F=L.filter(x=>!y||x.date.startsWith(y));
-  F.sort($('#es').value=='c'?(a,b)=>b.cost-a.cost:(a,b)=>b.date.localeCompare(a.date));
-  let h=`<div class="m">Итого: <b>${rub(sum(F))}</b>, записей: ${F.length}</div>`;
-  if(G.cars.length>1)h+=`<div class="m2">По всему гаражу: ${rub(sum(G.cars.flatMap(c=>(c.log||[]).filter(x=>!y||x.date.startsWith(y)))))}</div>`;
-  if(!y&&ys.length>1)h+='<div class="m2" style="margin-top:6px">'+ys.map(a=>a+': '+rub(sum(L.filter(x=>x.date.startsWith(a))))).join('<br>')+'</div>';
-  $('#esum').innerHTML=h;
-  $('#elist').innerHTML=F.length?F.map(x=>`<button class="it" onclick="editLog(${x.id})"><div class="r"><b>${esc(x.name)}</b><b>${x.cost?rub(x.cost):'—'}</b></div><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div>${x.what?`<div class="m2">${esc(x.what)}</div>`:''}</button>`).join(''):'<p class="note">Пока нет записей. Отметьте замену расходника и укажите стоимость.</p>';
+function logDateLabel(x){
+  const d=typeof x.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)?x.date:'';
+  return d?d.split('-').reverse().join('.'):'Дата не указана';
 }
-function editLog(id){const x=S.log.find(e=>e.id==id);sheet(`<h3>${esc(x.name)}</h3><div class="m2">${x.date.split('-').reverse().join('.')}, ${fmt(x.km)} км</div><label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>${esc(costLabel(x.name,(S.items.find(e=>e.id==x.iid)||{}).gen))}, ₽ (запчасти и работа)<input id="lc" type="number" inputmode="decimal" value="${x.cost||''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)}
-function saveLog(id){const x=S.log.find(e=>e.id==id);x.cost=Math.max(0,parseFloat($('#lc').value)||0);x.what=($('#lw').value||'').trim();save();hide();exp()}
+function exp(){
+  const L=(S.log||[]).filter(x=>x&&typeof x==='object'),sel=$('#ey'),cur=sel.value;
+  const ys=[...new Set(L.map(x=>typeof x.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)?x.date.slice(0,4):'').filter(Boolean))].sort().reverse();
+  sel.innerHTML='<option value="">Все годы</option>'+ys.map(y=>`<option${y==cur?' selected':''}>${y}</option>`).join('');
+  const y=sel.value,sum=a=>a.reduce((t,x)=>t+(Number.isFinite(Number(x.cost))?Math.max(0,Number(x.cost)):0),0),F=L.filter(x=>!y||(typeof x.date==='string'&&x.date.startsWith(y)));
+  F.sort($('#es').value=='c'?(a,b)=>(Number(b.cost)||0)-(Number(a.cost)||0):(a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  let h=`<div class="m">Итого: <b>${rub(sum(F))}</b>, записей: ${F.length}</div>`;
+  if(G.cars.length>1)h+=`<div class="m2">По всему гаражу: ${rub(sum(G.cars.flatMap(c=>(c.log||[]).filter(x=>x&&(!y||(typeof x.date==='string'&&x.date.startsWith(y)))))))}</div>`;
+  if(!y&&ys.length>1)h+='<div class="m2" style="margin-top:6px">'+ys.map(a=>a+': '+rub(sum(L.filter(x=>typeof x.date==='string'&&x.date.startsWith(a))))).join('<br>')+'</div>';
+  $('#esum').innerHTML=h;
+  $('#elist').innerHTML=F.length?F.map(x=>{
+    const linked=S.items.some(e=>e.id==x.iid),name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
+    const km=Number.isFinite(Number(x.km))?fmt(x.km)+' км':'Пробег не указан';
+    return `<button class="it" onclick="editLog(${Number(x.id)||0})"><div class="r"><b>${esc(name)}</b><b>${Number(x.cost)>0?rub(Number(x.cost)):'—'}</b></div><div class="m2">${logDateLabel(x)}, ${km}</div>${!linked?'<div class="m2">Расходник удалён — запись сохранена в истории</div>':''}${x.what?`<div class="m2">${esc(x.what)}</div>`:''}</button>`;
+  }).join(''):'<p class="note">Пока нет записей. Отметьте замену расходника и укажите стоимость.</p>';
+}
+function editLog(id){
+  const x=S.log.find(e=>e.id==id);if(!x)return;
+  const item=S.items.find(e=>e.id==x.iid),name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
+  sheet(`<h3>${esc(name)}</h3><div class="m2">${logDateLabel(x)}, ${Number.isFinite(Number(x.km))?fmt(x.km)+' км':'Пробег не указан'}</div>${item?'':'<div class="m2">Расходник удалён. Историческая запись сохранена.</div>'}<label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>${esc(costLabel(name,item?item.gen:''))}, ₽ (запчасти и работа)<input id="lc" type="number" min="0" step="any" inputmode="decimal" value="${Number(x.cost)>0?x.cost:''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)
+}
+function saveLog(id){
+  const x=S.log.find(e=>e.id==id);if(!x)return;
+  const raw=$('#lc').value.trim(),cost=raw===''?0:Number(raw);
+  if(!Number.isFinite(cost)||cost<0){alert('Стоимость должна быть неотрицательным числом');return}
+  x.cost=cost;x.what=($('#lw').value||'').trim();save();hide();exp()
+}
 function delLog(id){
   if(!confirm('Удалить запись о замене?'))return;
   const removed=S.log.find(e=>e.id==id);
@@ -1028,15 +1046,18 @@ function edit(id){
 }
 function nowRep(){if(S.km==null){alert('Сначала укажите текущий пробег');return}$('#d').value=today();$('#k').value=Math.round(S.km);$('#ic').value=''}
 function saveIt(id){
-  const i=S.items.find(x=>x.id==id),d=$('#d').value,k=$('#k').value;
+  const i=S.items.find(x=>x.id==id);if(!i)return;
+  const d=$('#d').value,k=$('#k').value;
   if(d&&k!==''){
     const nk=Number(k),cost=Math.max(0,parseFloat($('#ic').value)||0),what=($('#iw').value||'').trim();
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)||Number.isNaN(new Date(d+'T00:00:00').getTime())){alert('Укажите корректную дату замены');return}
     if(!Number.isFinite(nk)||nk<0){alert('Пробег при замене должен быть неотрицательным числом');return}
     if(d>today()){alert('Дата замены не может быть в будущем');return}
     if(S.km!=null&&nk>S.km){alert('Пробег при замене не может превышать текущий пробег автомобиля');return}
     S.log=S.log||[];
-    const o=S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&e.km==i.lastKm),isNew=!o||(new Date(d)-new Date(o.date))/864e5>20||nk>o.km+300;
-    if(isNew)S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost,what});else{o.date=d;o.km=nk;o.cost=cost;o.what=what}
+    const o=S.log.find(e=>e.iid==i.id&&e.date==i.lastDate&&Number(e.km)==Number(i.lastKm));
+    if(o){o.date=d;o.km=nk;o.cost=cost;o.what=what;o.name=i.name}
+    else S.log.push({id:S.lid=(S.lid||0)+1,iid:i.id,name:i.name,date:d,km:nk,cost,what});
     i.lastDate=d;i.lastKm=nk}
   else if(!d&&k===''){i.lastDate=null;i.lastKm=null}
   else{alert('Заполните и дату, и пробег замены');return}
@@ -1044,7 +1065,12 @@ function saveIt(id){
   if($('#ig'))i.gen=($('#ig').value||'').trim().toLowerCase();
   save();hide();render();
 }
-function delIt(id){if(confirm('Удалить этот расходник?')){S.items=S.items.filter(x=>x.id!=id);save();hide();render()}}
+function delIt(id){
+  const item=S.items.find(x=>x.id==id);if(!item)return;
+  const hasHistory=(S.log||[]).some(x=>x.iid==item.id);
+  const message=hasHistory?'У расходника есть записи в истории. Удалить его из списка? История замен останется в журнале обслуживания.':'Удалить этот расходник?';
+  if(confirm(message)){S.items=S.items.filter(x=>x.id!=id);save();hide();render()}
+}
 function addSheet(){
   sheet(`<h3>Новый расходник</h3><label>Название<input id="n" placeholder="например, Шаровые опоры"></label><label>Название в родительном падеже (необязательно)<input id="ng" autocomplete="off" placeholder="например, шаровых опор"></label><div class="m2">Нужно для подписи «Стоимость шаровых опор». Без него будет «Стоимость замены (Шаровые опоры)».</div><label>Интервал, км (0 — не учитывать)<input id="ik" type="number" inputmode="numeric" value="0"></label><label>Интервал, месяцев (0 — не учитывать)<input id="im" type="number" inputmode="numeric" value="0"></label><div class="bt"><button class="p" onclick="addIt()">Добавить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
