@@ -221,6 +221,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 }
 @media(min-width:681px){
   .stats-head{margin-top:22px}
+  .stats-hint{display:none}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .stat{min-height:150px;padding:18px}
   .hero-actions{max-width:560px}
@@ -260,9 +261,9 @@ button:disabled{opacity:.48;cursor:not-allowed}
 
     <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
     <div class="stats" role="list" aria-label="Сводка по автомобилю">
-      <div class="stat"><div class="stat-label">До следующего ТО</div><div class="stat-value" id="nextStat">—</div><div class="stat-note">по ближайшему расходнику</div></div>
-      <div class="stat"><div class="stat-label">Пора проверить</div><div class="stat-value" id="dueStat">0</div><div class="stat-note">срочные и ближайшие работы</div></div>
-      <div class="stat"><div class="stat-label">Расходы</div><div class="stat-value" id="costStat">0 ₽</div><div class="stat-note">за текущий год</div></div>
+      <div class="stat" role="listitem"><div class="stat-label">До следующего ТО</div><div class="stat-value" id="nextStat">—</div><div class="stat-note">по ближайшему расходнику</div></div>
+      <div class="stat" role="listitem"><div class="stat-label">Пора проверить</div><div class="stat-value" id="dueStat">0</div><div class="stat-note">срочные и ближайшие работы</div></div>
+      <div class="stat" role="listitem"><div class="stat-label">Расходы</div><div class="stat-value" id="costStat">0 ₽</div><div class="stat-note">за текущий год</div></div>
     </div>
 
     <section class="top" id="auto" hidden><b>Автоматический пробег</b><p class="m2" id="autot"></p><button class="p" id="autob" onclick="autoToggle()"></button></section>
