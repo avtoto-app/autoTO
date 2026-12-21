@@ -895,7 +895,7 @@ function hide(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))hide()});
 document.addEventListener('input',e=>{if(e.target.matches('input[data-km]'))formatKmField(e.target)});
 function mileage(){
-  sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="text" inputmode="numeric" data-km value="${S.km==null?'':fmt(S.km)}" placeholder="например 148 500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Текущий пробег</h3><div class="m2">Посмотрите на одометр в машине и введите число.</div><label>Пробег, км<input id="v" type="text" inputmode="numeric" data-km value="${S.km==null?'':fmt(S.km)}" placeholder="например 148 500"></label><div class="bt"><button class="p" onclick="saveKm()">Сохранить пробег</button><button class="s" onclick="hide();render()">Отмена</button></div>`);
 }
 const OPT={fuel:['Бензин','Дизель','Гибрид'],turbo:['Нет','Турбо'],gear:['МКПП','АКПП','Вариатор','Робот'],timing:['Цепь','Ремень','Не знаю'],drive:['Передний','Задний','Полный'],use:['Город и пробки','Смешанно','Трасса']};
 const LBL={fuel:'Топливо',turbo:'Наддув',gear:'Коробка передач',timing:'Привод ГРМ',drive:'Привод',use:'Где в основном ездите'};
@@ -1268,11 +1268,12 @@ function carSheet(){
 <button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#f36b64,#72121b)" title="Красный" aria-label="Красный" onclick="paintSet('#9e2029')"></button>
 </div>
 <div class="color-picker-row"><input id="carPaintColor" type="color" value="${S.paintColor||'#68717b'}" aria-label="Выбрать цвет кузова" oninput="paintPreview()"><span id="carPaintHex">${S.paintColor||'#68717b'}</span></div>
-<label>Тип покрытия<select id="carPaintFinish"><option value="metallic" ${(S.paintFinish||'metallic')==='metallic'?'selected':''}>Металлик</option><option value="pearl" ${S.paintFinish==='pearl'?'selected':''}>Перламутр</option><option value="matte" ${S.paintFinish==='matte'?'selected':''}>Матовый</option></select></label>
+<label>Тип покрытия<select id="carPaintFinish" onchange="paintFinishPreview()"><option value="metallic" ${(S.paintFinish||'metallic')==='metallic'?'selected':''}>Металлик</option><option value="pearl" ${S.paintFinish==='pearl'?'selected':''}>Перламутр</option><option value="matte" ${S.paintFinish==='matte'?'selected':''}>Матовый</option></select></label>
 <p class="paint-note">Настройка сохраняется отдельно для этой машины.</p></div>`:''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function paintSet(color){const el=$('#carPaintColor');if(!el)return;el.value=color;paintPreview()}
 function paintPreview(){const el=$('#carPaintColor');if(!el)return;$('#carPaintHex').textContent=el.value;$('#heroPaintFill').setAttribute('fill',el.value)}
+function paintFinishPreview(){const el=$('#carPaintFinish');if(!el)return;$('#heroPaintFill').style.opacity=el.value==='matte'?'.72':el.value==='pearl'?'.88':'1'}
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
   b=findB(b)||b;
