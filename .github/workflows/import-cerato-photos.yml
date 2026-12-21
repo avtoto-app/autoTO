@@ -48,17 +48,21 @@ jobs:
 
           src = Path("/tmp/cerato-originals")
           dst = Path("images/cerato-cutouts")
-          session = new_session("u2net")
+          # u2netp is a compact model (~4.7 MB), avoiding the slow 176 MB u2net
+          # download and CPU-heavy alpha-matting pass on three full-size photos.
+          session = new_session("u2netp")
           for color in ("silver", "white", "gray"):
-              raw = (src / f"{color}.jpg").read_bytes()
-              cutout = remove(raw, session=session, alpha_matting=True,
-                              alpha_matting_foreground_threshold=240,
-                              alpha_matting_background_threshold=10,
-                              alpha_matting_erode_size=10)
+              with Image.open(src / f"{color}.jpg") as original:
+                  original = original.convert("RGB")
+                  original.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+                  buffer = io.BytesIO()
+                  original.save(buffer, format="JPEG", quality=94)
+              cutout = remove(buffer.getvalue(), session=session, alpha_matting=False)
               image = Image.open(io.BytesIO(cutout)).convert("RGBA")
               image.save(dst / f"cerato-{color}.png", optimize=True)
               check = Image.open(dst / f"cerato-{color}.png")
-              if check.mode != "RGBA" or check.getchannel("A").getextrema()[0] == 255:
+              alpha = check.getchannel("A")
+              if check.mode != "RGBA" or alpha.getextrema()[0] == 255 or alpha.getextrema()[1] != 255:
                   raise RuntimeError(f"Transparency check failed for {color}")
           PY
 
