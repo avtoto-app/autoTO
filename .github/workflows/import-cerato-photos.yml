@@ -1,0 +1,50 @@
+name: Import licensed Cerato II reference photos
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-cerato-photos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download original Wikimedia JPEGs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p images/cerato-gallery
+          curl --fail --location --retry 3 --user-agent "AutoTO/1.0 (licensed image import)" \
+            "https://upload.wikimedia.org/wikipedia/commons/7/71/Kia_Cerato_1.6_EX_2012_%2816327383480%29.jpg" \
+            --output images/cerato-gallery/cerato-ii-2012-ex-01.jpg
+          curl --fail --location --retry 3 --user-agent "AutoTO/1.0 (licensed image import)" \
+            "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kia_Cerato_1.6_SX_2012_%2814824770216%29.jpg" \
+            --output images/cerato-gallery/cerato-ii-2012-sx-02.jpg
+          curl --fail --location --retry 3 --user-agent "AutoTO/1.0 (licensed image import)" \
+            "https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg" \
+            --output images/cerato-gallery/cerato-ii-2012-sx-03.jpg
+          for image in images/cerato-gallery/*.jpg; do
+            test -s "$image"
+            test "$(od -An -tx1 -N2 "$image" | tr -d ' \n')" = "ffd8"
+          done
+
+      - name: Commit imported originals
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/cerato-gallery/*.jpg
+          if git diff --cached --quiet; then
+            echo "Original photos are already present; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Add original licensed Cerato II gallery photos"
+          git push
