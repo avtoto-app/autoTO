@@ -419,6 +419,17 @@ main{padding-bottom:190px}
 /* AutoTO accent restored to the original warm yellow. Metallic previews remain documented in the theme tokens. */
 
 
+
+/* Paint preview: SVG and source image share the same 2:1 viewBox. */
+.hero-visual{isolation:isolate}
+.paint-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;overflow:visible}
+.hero.has-custom-paint .paint-overlay{opacity:1}
+.paint-overlay rect{mix-blend-mode:color}
+.paint-editor{margin:16px 0 2px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.paint-editor h4{margin:0 0 8px;color:var(--ink);font-size:14px}
+.paint-presets{display:flex;flex-wrap:wrap;gap:9px;margin:9px 0 12px}
+.paint-swatch{width:31px;height:31px;min-height:31px;border-radius:50%;border:2px solid #ffffff70;padding:0;box-shadow:0 0 0 1px #0005}
+.paint-note{font-size:11px;color:var(--mut);margin:8px 0 0;line-height:1.45}
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -438,6 +449,23 @@ main{padding-bottom:190px}
       <div class="hero-carname" id="car" onclick="carSheet()">ВЫБЕРИТЕ МОДЕЛЬ</div>
       <div class="hero-visual">
         <img id="heroCarImage" loading="eager" fetchpriority="high" decoding="async" src="images/car-cover.png" alt="Автомобиль, полностью накрытый чёрным сатином" onerror="this.onerror=null;this.src=\'images/car-cover.png\'">
+<svg id="heroPaintSvg" class="paint-overlay" viewBox="0 0 1024 512" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<defs><mask id="ceratoBodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="512">
+<rect width="1024" height="512" fill="black"/>
+<path fill="white" d="M17 420 L17 336 Q17 290 44 260 L210 185 L290 158 L322 83 Q339 42 380 32 L677 22 Q739 22 785 46 L912 99 Q947 112 965 149 L990 239 L1000 315 L996 370 L977 406 L946 421 L898 420 L850 433 L758 448 L710 457 L681 480 L648 495 L561 501 L520 489 L475 484 L390 487 L304 479 L230 472 L144 461 L75 447 L30 437Z"/>
+<path fill="black" d="M250 178 L327 82 Q342 53 379 47 L626 42 L636 151 L566 165 L447 174 L341 188Z"/>
+<path fill="black" d="M656 54 L784 58 L810 160 L659 166Z M802 66 L899 111 L918 164 L825 160Z"/>
+<path fill="black" d="M698 147 Q725 135 762 151 L777 187 L752 204 L700 190Z"/>
+<path fill="black" d="M27 269 L91 249 L104 290 L80 314 L34 306Z M432 267 L563 263 L579 290 L551 322 L425 315Z"/>
+<path fill="black" d="M90 282 L364 280 L422 309 L404 355 L106 352Z"/>
+<path fill="black" d="M30 405 L92 407 L100 439 L33 439Z M333 436 L465 431 L489 464 L363 472Z"/>
+<path fill="black" d="M90 367 L307 365 L304 407 L146 397Z"/>
+<path fill="black" d="M500 316 Q610 284 700 327 L725 422 L681 482 L565 491 L517 452Z"/>
+<path fill="black" d="M881 252 Q945 242 986 282 L994 359 L972 405 L911 416 L877 376Z"/>
+<path fill="black" d="M839 211 Q849 203 861 210 L866 223 L848 229Z M929 211 Q941 202 952 210 L953 223 L936 229Z"/>
+</mask></defs>
+<rect id="heroPaintFill" width="1024" height="512" fill="#68717b" mask="url(#ceratoBodyMask)"/>
+</svg>
       </div>
       <div class="hero-info">
         <div class="hero-meta" id="heroMeta">Нажмите на название, чтобы изменить автомобиль</div>
@@ -580,6 +608,8 @@ const newCar=id=>({id,car:'',km:null,next:DEF.length+1,items:DEF.map((d,n)=>({id
 if(G&&!Array.isArray(G.cars)&&Array.isArray(G.items)){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
 function normalizeCarData(c){
+  c.paintColor=/^#[0-9a-f]{6}$/i.test(String(c.paintColor||''))?String(c.paintColor):'#68717b';
+  c.paintFinish=['metallic','pearl','matte'].includes(c.paintFinish)?c.paintFinish:'metallic';
   c.items=Array.isArray(c.items)?c.items:[];c.log=Array.isArray(c.log)?c.log:[];c.h=Array.isArray(c.h)?c.h:[];
   const itemKeep=new Set();c.items.forEach(i=>{const id=Number(i.id);if(Number.isInteger(id)&&id>0&&!itemKeep.has(id))itemKeep.add(id)});
   const itemIds=new Set();let nextItemId=1;
@@ -822,6 +852,9 @@ function render(){
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
   $('.hero').classList.toggle('kia-cerato',heroImage.real);
+  $('.hero').classList.toggle('has-custom-paint',heroImage.real);
+  $('#heroPaintFill').setAttribute('fill',S.paintColor||'#68717b');
+  $('#heroPaintFill').style.opacity=S.paintFinish==='matte'?'.72':S.paintFinish==='pearl'?'.88':'1';
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
   const soon=S.items.map(i=>({i,f:info(i)})).filter(x=>x.f.c!='na').sort((a,b)=>a.f.p-b.f.p)[0];
@@ -1224,8 +1257,21 @@ async function autoToggle(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013?`<div class="paint-editor"><h4>Цвет кузова</h4>
+<div class="paint-presets">
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#e9edf0,#747d86)" title="Серебристый" aria-label="Серебристый" onclick="paintSet('#aeb7c0')"></button>
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#78818a,#252a30)" title="Графит" aria-label="Графит" onclick="paintSet('#555e68')"></button>
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#62666b,#080a0c)" title="Чёрный" aria-label="Чёрный" onclick="paintSet('#17191c')"></button>
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#fff,#bfc5ca)" title="Белый" aria-label="Белый" onclick="paintSet('#e8e9e7')"></button>
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#5b9fd2,#092d58)" title="Синий" aria-label="Синий" onclick="paintSet('#174d83')"></button>
+<button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#f36b64,#72121b)" title="Красный" aria-label="Красный" onclick="paintSet('#9e2029')"></button>
+</div>
+<div class="color-picker-row"><input id="carPaintColor" type="color" value="${S.paintColor||'#68717b'}" aria-label="Выбрать цвет кузова" oninput="paintPreview()"><span id="carPaintHex">${S.paintColor||'#68717b'}</span></div>
+<label>Тип покрытия<select id="carPaintFinish"><option value="metallic" ${(S.paintFinish||'metallic')==='metallic'?'selected':''}>Металлик</option><option value="pearl" ${S.paintFinish==='pearl'?'selected':''}>Перламутр</option><option value="matte" ${S.paintFinish==='matte'?'selected':''}>Матовый</option></select></label>
+<p class="paint-note">Настройка сохраняется отдельно для этой машины.</p></div>`:''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
+function paintSet(color){const el=$('#carPaintColor');if(!el)return;el.value=color;paintPreview()}
+function paintPreview(){const el=$('#carPaintColor');if(!el)return;$('#carPaintHex').textContent=el.value;$('#heroPaintFill').setAttribute('fill',el.value)}
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
   b=findB(b)||b;
@@ -1239,6 +1285,7 @@ function saveCar(){
   const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
   S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
+  if($('#carPaintColor')){S.paintColor=$('#carPaintColor').value;S.paintFinish=$('#carPaintFinish').value||'metallic'}
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
   S.car=[b,m].filter(Boolean).join(' ');
   if(pendingCar===S){
