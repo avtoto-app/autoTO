@@ -420,6 +420,15 @@ main{padding-bottom:190px}
 
 
 
+
+/* Cerato II reference photo gallery */
+.cerato-gallery{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+.cerato-photo{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.cerato-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#111}
+.cerato-photo-info{padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+.cerato-photo-info strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+.cerato-photo-info a{color:var(--acc);text-decoration:underline}
+.cerato-gallery-note{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0 12px}
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -1224,9 +1233,17 @@ async function autoToggle(){
   try{await autoStart()}catch(e){G.autoOn=0;save();alert('Не удалось включить: '+e.message)}
   render();
 }
+function ceratoPhotoGallery(){
+  const photos=[
+    {title:'Серебристый Cerato 1.6 EX, 2012',src:'https://upload.wikimedia.org/wikipedia/commons/7/71/Kia_Cerato_1.6_EX_2012_%2816327383480%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_EX_2012_(16327383480).jpg',author:'order_242',size:'3000 × 2250'},
+    {title:'Белый Cerato 1.6 SX, 2012',src:'https://upload.wikimedia.org/wikipedia/commons/b/bf/Kia_Cerato_1.6_SX_2012_%2814824770216%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(14824770216).jpg',author:'order_242',size:'3200 × 2400'},
+    {title:'Серый Cerato 1.6 SX, 2012',src:'https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg',author:'order_242',size:'3200 × 2400'}
+  ];
+  sheet('<h3>Фотографии Kia Cerato II</h3><p class="cerato-gallery-note">Реальные фотографии Cerato II Sedan. Цвет указан только визуально: заводские коды этих конкретных автомобилей не подтверждены. Все снимки опубликованы автором order_242 под лицензией CC BY-SA 2.0.</p><div class="cerato-gallery">'+photos.map(p=>'<article class="cerato-photo"><a href="'+p.page+'" target="_blank" rel="noopener"><img loading="lazy" src="'+p.src+'" alt="'+p.title+'"></a><div class="cerato-photo-info"><strong>'+p.title+'</strong>'+p.size+' · Автор: '+p.author+'<br><a href="'+p.page+'" target="_blank" rel="noopener">Источник фотографии</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></div></article>').join('')+'</div><div class="bt"><button class="s" onclick="carSheet()">Назад к автомобилю</button><button class="p" onclick="hide()">Закрыть</button></div>');
+}
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013?'<button class="s" type="button" onclick="ceratoPhotoGallery()">Посмотреть фотографии Cerato II</button>':''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
