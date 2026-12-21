@@ -13,7 +13,8 @@
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "factoryPaintCode": null,
-      "factoryPaintName": null
+      "factoryPaintName": null,
+      "inAppGallery": true
     },
     {
       "id": "cerato-td-2012-white-14824770216",
@@ -25,7 +26,8 @@
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "factoryPaintCode": null,
-      "factoryPaintName": null
+      "factoryPaintName": null,
+      "inAppGallery": true
     },
     {
       "id": "cerato-td-2012-grey-9362478294",
@@ -37,7 +39,8 @@
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "factoryPaintCode": null,
-      "factoryPaintName": null
+      "factoryPaintName": null,
+      "inAppGallery": true
     }
   ]
 }
