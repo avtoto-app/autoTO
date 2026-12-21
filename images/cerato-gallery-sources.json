@@ -1,0 +1,43 @@
+{
+  "title": "Kia Cerato II (TD) Sedan photo references",
+  "status": "source-verified; factory paint codes unverified per photograph",
+  "note": "These photographs may be reused under the stated licenses. Do not assign Kia factory paint codes based on appearance alone. Preserve attribution and license terms.",
+  "photos": [
+    {
+      "id": "cerato-td-2012-silver-16327383480",
+      "description": "Kia Cerato 1.6 EX 2012, silver appearance",
+      "author": "order_242",
+      "source": "https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_EX_2012_(16327383480).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/7/71/Kia_Cerato_1.6_EX_2012_%2816327383480%29.jpg",
+      "dimensions": "3000x2250",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "factoryPaintCode": null,
+      "factoryPaintName": null
+    },
+    {
+      "id": "cerato-td-2012-white-14824770216",
+      "description": "Kia Cerato 1.6 SX 2012, white appearance",
+      "author": "order_242",
+      "source": "https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(14824770216).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kia_Cerato_1.6_SX_2012_%2814824770216%29.jpg",
+      "dimensions": "3200x2400",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "factoryPaintCode": null,
+      "factoryPaintName": null
+    },
+    {
+      "id": "cerato-td-2012-grey-9362478294",
+      "description": "Kia Cerato 1.6 SX 2012, grey appearance",
+      "author": "order_242",
+      "source": "https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg",
+      "dimensions": "3200x2400",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "factoryPaintCode": null,
+      "factoryPaintName": null
+    }
+  ]
+}
