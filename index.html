@@ -49,8 +49,8 @@ h3{margin:0 0 8px;font-size:19px}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
-.hero-visual img.real-car{mix-blend-mode:screen;filter:drop-shadow(0 18px 22px #0009)}
-.garage-visual img.real-car{mix-blend-mode:screen;filter:drop-shadow(0 10px 14px #0009)}
+.hero-visual img.real-car{mix-blend-mode:normal;filter:drop-shadow(0 18px 22px #0009)}
+.garage-visual img.real-car{mix-blend-mode:normal;filter:drop-shadow(0 10px 14px #0009)}
 .hero-km-label{font-size:12px;color:var(--mut);margin-bottom:5px}
 .hero-km{display:flex;align-items:baseline;justify-content:center;gap:8px;font:800 clamp(32px,5vw,47px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;color:#fff;font-variant-numeric:tabular-nums}
 .hero-km small{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--mut);letter-spacing:0;margin:0}
@@ -1202,9 +1202,9 @@ async function autoToggle(){
   render();
 }
 const CERATO_TD_COLOR_PHOTOS={
-  silver:{label:'Серебристый',src:'https://upload.wikimedia.org/wikipedia/commons/7/71/Kia_Cerato_1.6_EX_2012_%2816327383480%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_EX_2012_(16327383480).jpg',author:'order_242'},
-  white:{label:'Белый',src:'https://upload.wikimedia.org/wikipedia/commons/b/bf/Kia_Cerato_1.6_SX_2012_%2814824770216%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(14824770216).jpg',author:'order_242'},
-  gray:{label:'Серый',src:'https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg',author:'order_242'}
+  silver:{label:'Серебристый',src:'images/cerato-cutouts/cerato-silver.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_EX_2012_(16327383480).jpg',author:'order_242'},
+  white:{label:'Белый',src:'images/cerato-cutouts/cerato-white.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(14824770216).jpg',author:'order_242'},
+  gray:{label:'Серый',src:'images/cerato-cutouts/cerato-gray.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg',author:'order_242'}
 };
 function isCeratoTdForm(){
   const bi=$('#cb'),mi=$('#cm'),yi=$('#cy');
