@@ -47,7 +47,6 @@ h3{margin:0 0 8px;font-size:19px}
 .hero.kia-cerato .hero-carname:after{content:attr(data-model);position:absolute;inset:0;z-index:3;display:block;color:#f7f8fa;clip-path:inset(48% 0 0);pointer-events:none;text-shadow:0 4px 18px #000c}
 .hero.kia-cerato .hero-visual{z-index:2;top:82px;width:min(116%,790px);height:270px}
 .hero.kia-cerato .hero-visual img{mix-blend-mode:normal;transform:scale(.88);filter:drop-shadow(0 18px 22px #0009) brightness(1.025) contrast(1.025)}
-.hero.kia-cerato .paint-overlay{transform:scale(.88)}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
@@ -825,9 +824,6 @@ function render(){
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
   $('.hero').classList.toggle('kia-cerato',heroImage.real);
-  $('.hero').classList.toggle('has-custom-paint',heroImage.real&&!!S.paintColor);
-  $('#heroPaintFill').setAttribute('fill',S.paintColor||'#68717b');
-  $('#heroPaintFill').style.opacity=S.paintFinish==='matte'?'.72':S.paintFinish==='pearl'?'.88':'1';
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
   $('#heroKm').innerHTML=(S.km==null?'— — —':fmt(S.km))+' <small>км</small>';
   const soon=S.items.map(i=>({i,f:info(i)})).filter(x=>x.f.c!='na').sort((a,b)=>a.f.p-b.f.p)[0];
