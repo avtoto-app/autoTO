@@ -9,7 +9,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="autoto-home-icon-v2.png">
 <link rel="preload" as="image" href="images/car-cover.png">
-<link rel="preload" as="image" href="images/kia-cerato-2012.png">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
@@ -50,6 +49,8 @@ h3{margin:0 0 8px;font-size:19px}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
+.hero-visual img.real-car{mix-blend-mode:normal;filter:drop-shadow(0 18px 22px #0009) saturate(1.02) contrast(1.02);-webkit-mask-image:radial-gradient(ellipse 76% 66% at 50% 50%,#000 54%,rgba(0,0,0,.94) 67%,transparent 100%);mask-image:radial-gradient(ellipse 76% 66% at 50% 50%,#000 54%,rgba(0,0,0,.94) 67%,transparent 100%)}
+.garage-visual img.real-car{-webkit-mask-image:radial-gradient(ellipse 76% 68% at 50% 50%,#000 53%,rgba(0,0,0,.9) 68%,transparent 100%);mask-image:radial-gradient(ellipse 76% 68% at 50% 50%,#000 53%,rgba(0,0,0,.9) 68%,transparent 100%)}
 .hero-km-label{font-size:12px;color:var(--mut);margin-bottom:5px}
 .hero-km{display:flex;align-items:baseline;justify-content:center;gap:8px;font:800 clamp(32px,5vw,47px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;color:#fff;font-variant-numeric:tabular-nums}
 .hero-km small{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--mut);letter-spacing:0;margin:0}
@@ -456,37 +457,6 @@ main{padding-bottom:190px}
         </div>
       </div>
     </section>
-    <script>
-    (function(){
-      try{
-        const data=JSON.parse(localStorage.getItem('autoto-v1')||'null');
-        let cars=Array.isArray(data?.cars)?data.cars:(Array.isArray(data?.items)?[data]:[]);
-        if(!cars.length)return;
-        const car=cars.find(c=>String(c.id)===String(data.cur))||cars[0];
-        if(!car)return;
-        const brand=String(car.brand||'').trim(),model=String(car.model||car.car||'').trim();
-        const brandEl=document.getElementById('heroBrand');
-        const carEl=document.getElementById('car');
-        const imageEl=document.getElementById('heroCarImage');
-        const kmEl=document.getElementById('heroKm');
-        const metaEl=document.getElementById('heroMeta');
-        if(brandEl){
-          const logos={'Kia':'kia.svg','Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg','Hyundai':'hyundai.svg'};
-          if(logos[brand]){
-            const img=document.createElement('img');img.alt=brand+' — логотип';img.dataset.brand=brand;img.src='images/brands/'+logos[brand];brandEl.replaceChildren(img);
-          }else brandEl.textContent=brand||'ВАШ АВТОМОБИЛЬ';
-        }
-        if(carEl)carEl.textContent=model||'ВЫБЕРИТЕ МОДЕЛЬ';
-        if(imageEl){
-          const isCerato=brand.toLowerCase()==='kia'&&model.toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(car.year)>=2008&&Number(car.year)<=2013;
-          imageEl.src=isCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
-          imageEl.alt=isCerato?'Kia Cerato II 2012':'Автомобиль, полностью накрытый чёрным сатином';
-        }
-        if(kmEl)kmEl.innerHTML=(car.km==null?'— — —':Math.round(Number(car.km)).toLocaleString('ru-RU'))+' <small>км</small>';
-        if(metaEl)metaEl.textContent=[car.year||'',car.eng?car.eng+' л':'',car.attrs&&car.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
-      }catch(e){}
-    })();
-    </script>
 
     <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
     <div class="stats" role="list" aria-label="Сводка по автомобилю">
@@ -825,7 +795,8 @@ function render(){
   const heroImage=carImageFor(S),heroCarImage=$('#heroCarImage');
   heroCarImage.src=heroImage.src;
   heroCarImage.alt=heroImage.alt;
-  heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png'};
+  heroCarImage.classList.toggle('real-car',!!heroImage.real);
+  heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png';heroCarImage.classList.remove('real-car')};
   const modelName=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
