@@ -609,7 +609,7 @@ const newCar=id=>({id,car:'',km:null,next:DEF.length+1,items:DEF.map((d,n)=>({id
 if(G&&!Array.isArray(G.cars)&&Array.isArray(G.items)){const o=G;G={cars:[Object.assign(o,{id:1})],cur:1,nid:2,rem:o.rem,push:o.push}}
 if(!G||!G.cars||!G.cars.length)G={cars:[newCar(1)],cur:1,nid:2};
 function normalizeCarData(c){
-  c.paintColor=/^#[0-9a-f]{6}$/i.test(String(c.paintColor||''))?String(c.paintColor):'#68717b';
+  c.paintColor=/^#[0-9a-f]{6}$/i.test(String(c.paintColor||''))?String(c.paintColor):'';
   c.paintFinish=['metallic','pearl','matte'].includes(c.paintFinish)?c.paintFinish:'metallic';
   c.items=Array.isArray(c.items)?c.items:[];c.log=Array.isArray(c.log)?c.log:[];c.h=Array.isArray(c.h)?c.h:[];
   const itemKeep=new Set();c.items.forEach(i=>{const id=Number(i.id);if(Number.isInteger(id)&&id>0&&!itemKeep.has(id))itemKeep.add(id)});
@@ -853,7 +853,7 @@ function render(){
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
   $('.hero').classList.toggle('kia-cerato',heroImage.real);
-  $('.hero').classList.toggle('has-custom-paint',heroImage.real);
+  $('.hero').classList.toggle('has-custom-paint',heroImage.real&&!!S.paintColor);
   $('#heroPaintFill').setAttribute('fill',S.paintColor||'#68717b');
   $('#heroPaintFill').style.opacity=S.paintFinish==='matte'?'.72':S.paintFinish==='pearl'?'.88':'1';
   $('#heroMeta').textContent=[S.year||'',S.eng?S.eng+' л':'',S.attrs&&S.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
@@ -1267,12 +1267,12 @@ function carSheet(){
 <button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#5b9fd2,#092d58)" title="Синий" aria-label="Синий" onclick="paintSet('#174d83')"></button>
 <button type="button" class="paint-swatch" style="background:linear-gradient(135deg,#f36b64,#72121b)" title="Красный" aria-label="Красный" onclick="paintSet('#9e2029')"></button>
 </div>
-<div class="color-picker-row"><input id="carPaintColor" type="color" value="${S.paintColor||'#68717b'}" aria-label="Выбрать цвет кузова" oninput="paintPreview()"><span id="carPaintHex">${S.paintColor||'#68717b'}</span></div>
+<div class="color-picker-row"><input id="carPaintColor" type="color" value="${S.paintColor||'#aeb7c0'}" aria-label="Выбрать цвет кузова" oninput="paintPreview()"><span id="carPaintHex">${S.paintColor||'#aeb7c0'}</span></div>
 <label>Тип покрытия<select id="carPaintFinish" onchange="paintFinishPreview()"><option value="metallic" ${(S.paintFinish||'metallic')==='metallic'?'selected':''}>Металлик</option><option value="pearl" ${S.paintFinish==='pearl'?'selected':''}>Перламутр</option><option value="matte" ${S.paintFinish==='matte'?'selected':''}>Матовый</option></select></label>
 <p class="paint-note">Настройка сохраняется отдельно для этой машины.</p></div>`:''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function paintSet(color){const el=$('#carPaintColor');if(!el)return;el.value=color;paintPreview()}
-function paintPreview(){const el=$('#carPaintColor');if(!el)return;$('#carPaintHex').textContent=el.value;$('#heroPaintFill').setAttribute('fill',el.value)}
+function paintPreview(){const el=$('#carPaintColor');if(!el)return;$('#carPaintHex').textContent=el.value;$('#heroPaintFill').setAttribute('fill',el.value);$('.hero').classList.add('has-custom-paint')}
 function paintFinishPreview(){const el=$('#carPaintFinish');if(!el)return;$('#heroPaintFill').style.opacity=el.value==='matte'?'.72':el.value==='pearl'?'.88':'1'}
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
