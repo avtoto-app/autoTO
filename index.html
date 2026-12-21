@@ -1243,9 +1243,10 @@ const CERATO_TD_COLOR_PHOTOS={
   gray:{label:'Серый',src:'https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg',author:'order_242'}
 };
 function isCeratoTdForm(){
-  const brand=($('#cb')?.value||S?.brand||'').trim().toLowerCase();
-  const model=($('#cm')?.value||S?.model||'').toLowerCase();
-  const year=Number($('#cy')?.value||S?.year||0);
+  const bi=$('#cb'),mi=$('#cm'),yi=$('#cy');
+  const brand=(bi?bi.value:S?.brand||'').trim().toLowerCase();
+  const model=(mi?mi.value:S?.model||'').toLowerCase();
+  const year=Number(yi?yi.value:S?.year||0);
   return brand==='kia'&&/cerato/.test(model.replace(/[^a-zа-яё]/gi,''))&&year>=2008&&year<=2013;
 }
 function updateCeratoColorPicker(){
