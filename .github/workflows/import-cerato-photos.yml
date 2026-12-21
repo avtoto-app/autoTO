@@ -36,20 +36,20 @@ jobs:
             "https://upload.wikimedia.org/wikipedia/commons/6/61/Kia_Cerato_1.6_SX_2012_%289362478294%29.jpg" \
             --output /tmp/cerato-originals/gray.jpg
 
-      - name: Remove photo backgrounds and export transparent PNG
+      - name: Remove photo backgrounds and isolate the silver car
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "rembg[cpu]" pillow
+          python -m pip install "rembg[cpu]" pillow scipy
           python - <<'PY'
           from pathlib import Path
           from rembg import remove, new_session
           from PIL import Image
+          from scipy import ndimage
           import io
+          import numpy as np
 
           src = Path("/tmp/cerato-originals")
           dst = Path("images/cerato-cutouts")
-          # u2netp is a compact model (~4.7 MB), avoiding the slow 176 MB u2net
-          # download and CPU-heavy alpha-matting pass on three full-size photos.
           session = new_session("u2netp")
           for color in ("silver", "white", "gray"):
               with Image.open(src / f"{color}.jpg") as original:
@@ -57,12 +57,34 @@ jobs:
                   original.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
                   buffer = io.BytesIO()
                   original.save(buffer, format="JPEG", quality=94)
+
               cutout = remove(buffer.getvalue(), session=session, alpha_matting=False)
               image = Image.open(io.BytesIO(cutout)).convert("RGBA")
-              image.save(dst / f"cerato-{color}.png", optimize=True)
-              check = Image.open(dst / f"cerato-{color}.png")
-              alpha = check.getchannel("A")
-              if check.mode != "RGBA" or alpha.getextrema()[0] == 255 or alpha.getextrema()[1] != 255:
+
+              # The silver source contains a second parked car. Keep only the
+              # largest solid foreground component and make every detached
+              # background object fully transparent. A soft alpha edge is
+              # retained on the actual Cerato.
+              if color == "silver":
+                  rgba = np.asarray(image).copy()
+                  alpha = rgba[:, :, 3]
+                  foreground = alpha >= 96
+                  labels, count = ndimage.label(foreground)
+                  if count == 0:
+                      raise RuntimeError("No foreground object found in silver photo")
+                  sizes = np.bincount(labels.ravel())
+                  sizes[0] = 0
+                  main_component = labels == sizes.argmax()
+                  if int(main_component.sum()) < 10000:
+                      raise RuntimeError("Silver Cerato foreground mask is unexpectedly small")
+                  rgba[:, :, 3] = np.where(main_component, alpha, 0).astype(np.uint8)
+                  image = Image.fromarray(rgba, "RGBA")
+
+              output = dst / f"cerato-{color}.png"
+              image.save(output, optimize=True)
+              check = Image.open(output).convert("RGBA")
+              alpha_check = check.getchannel("A")
+              if alpha_check.getextrema()[0] == 255 or alpha_check.getextrema()[1] != 255:
                   raise RuntimeError(f"Transparency check failed for {color}")
           PY
 
@@ -77,10 +99,7 @@ jobs:
             echo "No image changes to commit."
             exit 0
           fi
-          git commit -m "Add transparent licensed Cerato II color cutouts"
-
-          # Other app changes may reach main while the images are being processed.
-          # Rebase the generated assets onto the newest main before pushing.
+          git commit -m "Remove detached background objects from Cerato silver cutout"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main
