@@ -249,7 +249,15 @@
     else if (!cloudState.exists) status.textContent = "В облаке пока нет гаража. Локальные данные не затронуты.";
     else {
       const date = cloudState.updated_at ? new Date(cloudState.updated_at.replace(" ", "T") + "Z").toLocaleString("ru-RU") : "дата неизвестна";
-      status.textContent = "В облаке есть копия · версия " + cloudState.revision + " · обновлена: " + date + ".";
+      const p = cloudState.payload || {};
+      const cars = Array.isArray(p.cars) ? p.cars : [];
+      const cloudSummary = {
+        cars: cars.length,
+        maintenanceItems: cars.reduce((n, c) => n + (c.items || []).length, 0),
+        maintenanceRecords: cars.reduce((n, c) => n + (c.log || []).length, 0),
+        odometerRecords: cars.reduce((n, c) => n + (c.h || []).length, 0)
+      };
+      status.textContent = "В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + " · обновлена: " + date + ".";
     }
     actions.hidden = !cloudState;
     if (upload) upload.textContent = cloudState && cloudState.exists
@@ -299,7 +307,8 @@
 
   function garageCounts(summary) {
     return summary.cars + " авто, " + summary.maintenanceItems + " расходников, " +
-      summary.maintenanceRecords + " записей обслуживания, " + summary.odometerRecords + " записей пробега";
+      summary.maintenanceRecords + " записей обслуживания, " + summary.odometerRecords + " записей пробега" +
+      (summary.carNames && summary.carNames.length ? " (" + summary.carNames.join("; ") + ")" : "");
   }
 
   async function uploadLocalGarage() {
