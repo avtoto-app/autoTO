@@ -1442,7 +1442,8 @@ window.AutoTOGarage = {
       cars: G.cars.length,
       maintenanceItems: G.cars.reduce((n, c) => n + (c.items || []).length, 0),
       maintenanceRecords: G.cars.reduce((n, c) => n + (c.log || []).length, 0),
-      odometerRecords: G.cars.reduce((n, c) => n + (c.h || []).length, 0)
+      odometerRecords: G.cars.reduce((n, c) => n + (c.h || []).length, 0),
+      carNames: G.cars.map(c => [c.brand, c.model, c.year].filter(Boolean).join(" ") || c.car || "Автомобиль без названия")
     };
   },
   async createSafetyBackup() {
