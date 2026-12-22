@@ -1036,6 +1036,98 @@ button:focus-visible,a:focus-visible{
   .navbtn:hover:not(.active){background:#202526}
 }
 
+
+/* Dashboard structure v1 — hierarchy and responsive composition */
+#homeView{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(245px,290px);
+ grid-template-areas:"hero overview" "utility utility" "maintenance maintenance";
+ column-gap:clamp(22px,3vw,38px);
+ align-items:start;
+}
+#homeView>.hero{grid-area:hero;min-width:0;margin:0;align-self:stretch}
+#homeView>.overview{grid-area:overview;min-width:0;padding-top:24px}
+#homeView>#auto,#homeView>#trip,#homeView>#wel{grid-area:utility;width:100%;margin:0 0 12px}
+#homeView>.maintenance-section{grid-area:maintenance;min-width:0;margin-top:12px;padding-top:27px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.overview .stats-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;color:#aeb7c0;font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.overview .stats-hint{display:none}
+.overview .stats{display:grid;grid-template-columns:1fr;gap:9px;margin:0}
+.overview .stat{
+ min-height:0;padding:14px 15px;border-radius:13px;
+ background:linear-gradient(145deg,#20262c 0%,#171c21 100%);
+ border:1px solid #30383f;box-shadow:inset 0 1px #ffffff08;
+}
+.overview .stat-label{margin-bottom:5px;font-size:11px;letter-spacing:.025em}
+.overview .stat-value{font-size:clamp(20px,2.1vw,25px);line-height:1.15;letter-spacing:-.045em}
+.overview .stat-note{margin-top:4px;font-size:10px;line-height:1.35}
+.maintenance-section .sectionhead{margin:0 0 15px;align-items:center}
+.maintenance-section .sectionhead h2{font-size:24px;letter-spacing:-.045em}
+.maintenance-section .sectionhead p{font-size:12px}
+.maintenance-section .tabs{max-width:390px;margin:0 0 16px;background:#11161a;border-color:#30383f;border-radius:11px;padding:4px}
+.maintenance-section .tabs button{padding:10px 15px}
+.maintenance-section .tabs button.on{background:#d6d1c5;color:#17191b;box-shadow:0 2px 8px #0004}
+.maintenance-section #v1:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.maintenance-section #v1>#al,
+.maintenance-section #v1>#list,
+.maintenance-section #v1>.widebtn,
+.maintenance-section #v1>.note{grid-column:1/-1}
+.maintenance-section #v1>.top{margin:10px 0 0;padding:16px;border-radius:14px;background:#171c21;border-color:#30383f}
+.maintenance-section #v1>.top b{font-size:13px}
+.maintenance-section #v1>.top .m2{line-height:1.45}
+.maintenance-section #v1>.note{margin:8px 2px 0}
+.maintenance-section #v2:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.maintenance-section #v2>.top{margin:0;padding:16px;border-radius:14px;background:#171c21;border-color:#30383f}
+.maintenance-section #v2>#elist{grid-column:1/-1}
+.maintenance-section #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.maintenance-section #list .it{margin:0;min-height:100%}
+#garageView .garage-heading{margin:3px 0 25px;padding-bottom:18px;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+#garageView .garage-heading h1{font-size:clamp(30px,4vw,40px);letter-spacing:-.055em}
+#garageView .garage-count{font-size:12px;letter-spacing:.02em}
+#garageView .garage-grid{gap:16px}
+#garageView .garage-card{
+ min-height:310px;padding:19px;border-radius:16px;
+ background:linear-gradient(150deg,#20262b 0%,#151a1f 65%,#111519 100%);
+ border-color:#343c43;box-shadow:inset 0 1px #ffffff08;
+}
+#garageView .garage-card.active{border-color:#b9b1a0;box-shadow:inset 0 0 0 1px #b9b1a022,0 12px 30px #0003}
+#garageView .garage-card:before{display:none}
+#garageView .garage-visual{height:142px;margin:4px -5px 0}
+#garageView .garage-name{font-size:clamp(21px,2.5vw,25px);margin-top:15px}
+#garageView .garage-km{font-size:23px}
+#garageView .add-car{min-height:310px;border-color:#58616a;background:linear-gradient(145deg,#1b2025,#13181d);border-radius:16px}
+.bottomnav{background:#101418f2;border-top-color:#30373d}
+.navinner{max-width:440px}
+.navbtn{min-height:44px}
+.navbtn.active{background:#292c2d;color:#e0dbcf}
+@media(max-width:760px){
+ #homeView{display:flex;flex-direction:column;gap:0}
+ #homeView>.hero{width:100%;min-height:350px;margin-bottom:8px}
+ #homeView>.overview{width:100%;padding-top:0;margin:4px 0 23px}
+ .overview .stats-head{margin-bottom:9px}
+ .overview .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .overview .stat{padding:11px 9px;border-radius:12px;min-height:106px}
+ .overview .stat-label{font-size:10px;line-height:1.3;min-height:26px}
+ .overview .stat-value{font-size:clamp(15px,4.2vw,20px);overflow-wrap:anywhere}
+ .overview .stat-note{font-size:9px;line-height:1.25}
+ #homeView>.maintenance-section{width:100%;margin-top:4px;padding-top:22px}
+ .maintenance-section .sectionhead{align-items:center}
+ .maintenance-section .sectionhead h2{font-size:21px}
+ .maintenance-section .sectionhead p{max-width:220px}
+ .maintenance-section .sectionhead .s{font-size:12px;padding:9px 11px;white-space:nowrap}
+ .maintenance-section #list{grid-template-columns:1fr}
+ #garageView .garage-grid{grid-template-columns:1fr}
+ #garageView .garage-card{min-height:260px}
+ #garageView .garage-visual{height:120px}
+ #garageView .add-car{min-height:100px}
+}
+@media(max-width:420px){
+ .overview .stat{padding:10px 7px}
+ .overview .stat-label{font-size:9px}
+ .overview .stat-value{font-size:15px}
+ .overview .stat-note{font-size:8px}
+ .maintenance-section .sectionhead p{font-size:11px}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -1099,20 +1191,23 @@ button:focus-visible,a:focus-visible{
     })();
     </script>
 
+    <div class="overview">
     <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
     <div class="stats" role="list" aria-label="Сводка по автомобилю">
       <div class="stat" role="listitem"><div class="stat-label">До следующего ТО</div><div class="stat-value" id="nextStat">—</div><div class="stat-note">по ближайшему расходнику</div></div>
       <div class="stat" role="listitem"><div class="stat-label">Пора проверить</div><div class="stat-value" id="dueStat">0</div><div class="stat-note">срочные и ближайшие работы</div></div>
       <div class="stat" role="listitem"><div class="stat-label">Расходы</div><div class="stat-value" id="costStat">0 ₽</div><div class="stat-note">за текущий год</div></div>
     </div>
+    </div>
 
     <section class="top" id="auto" hidden><b>Автоматический пробег</b><p class="m2" id="autot"></p><button class="p" id="autob" onclick="autoToggle()"></button></section>
     <section class="top" id="trip" hidden><b>Идёт поездка</b><div id="tk" style="font-size:30px;font-weight:700;margin:6px 0">0.0 км</div><p class="m2">Держите приложение открытым и экран включённым. Считаются участки быстрее 10 км/ч.</p><button class="p" onclick="tripStop(1)">Закончить и добавить к пробегу</button> <button class="s" onclick="tripStop(0)">Отмена</button></section>
     <section class="top" id="wel" hidden><b>Начните с главного</b><p class="m2">Укажите свою машину и текущий пробег, и приложение покажет, когда пора менять расходники.</p><button class="p" onclick="carSheet()">Указать машину</button> <button class="s" onclick="restoreSheet()">Восстановить из копии</button></section>
 
+    <section class="maintenance-section" aria-labelledby="maintenanceTitle">
     <div class="sectionhead">
-      <div><h2>Обслуживание</h2><p>Следите за сроками и историей замен</p></div>
-      <button class="s" onclick="addSheet()">＋ Добавить</button>
+      <div><h2 id="maintenanceTitle">Обслуживание</h2><p>Состояние расходников и история работ</p></div>
+      <button class="s" onclick="addSheet()">＋ Добавить запись</button>
     </div>
     <div class="tabs"><button id="t1" class="on" onclick="tab(1)">Расходники</button><button id="t2" onclick="tab(2)">Расходы</button></div>
     <div id="v1">
@@ -1129,6 +1224,7 @@ button:focus-visible,a:focus-visible{
       <section class="top"><b>Расходы на обслуживание</b><label>Период<select id="ey" onchange="exp()"></select></label><label>Сортировка<select id="es" onchange="exp()"><option value="d">Сначала новые</option><option value="c">Сначала дорогие</option></select></label><div id="esum" style="margin-top:10px"></div></section>
       <div id="elist"></div>
     </div>
+    </section>
   </section>
 
   <section id="garageView" hidden>
