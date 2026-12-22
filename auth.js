@@ -13,14 +13,30 @@
   function openDb() {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, 1);
+      let settled = false;
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(STORE_NAME)) {
           request.result.createObjectStore(STORE_NAME);
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("Не удалось открыть локальное хранилище"));
-      request.onblocked = () => reject(new Error("Локальное хранилище занято"));
+      request.onsuccess = () => {
+        if (settled) {
+          request.result.close();
+          return;
+        }
+        settled = true;
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(request.error || new Error("Не удалось открыть локальное хранилище"));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Локальное хранилище занято"));
+      };
     });
   }
 
@@ -60,8 +76,15 @@
   async function writeToken(token) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(token, TOKEN_KEY);
+      let tx;
+      try {
+        tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(token, TOKEN_KEY);
+      } catch (error) {
+        db.close();
+        reject(error);
+        return;
+      }
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error || new Error("Не удалось сохранить сессию")); };
       tx.onabort = () => { db.close(); reject(tx.error || new Error("Сохранение сессии отменено")); };
@@ -71,8 +94,15 @@
   async function deleteToken() {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete(TOKEN_KEY);
+      let tx;
+      try {
+        tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(TOKEN_KEY);
+      } catch (error) {
+        db.close();
+        reject(error);
+        return;
+      }
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error || new Error("Не удалось удалить сессию")); };
       tx.onabort = () => { db.close(); reject(tx.error || new Error("Удаление сессии отменено")); };
@@ -222,14 +252,18 @@
     try {
       const token = await readToken();
       if (token) {
-        await fetch(API + "/auth/logout", {
+        const response = await fetch(API + "/auth/logout", {
           method: "POST",
           headers: { Authorization: "Bearer " + token },
           cache: "no-store"
-        }).catch(() => {});
+        });
+        if (!response.ok && response.status !== 401 && response.status !== 403) {
+          throw new Error("Сервер не подтвердил выход (HTTP " + response.status + "). Локальная сессия сохранена.");
+        }
       }
       await deleteToken();
       currentUser = null;
+      sessionUnavailable = false;
     } catch (error) {
       console.error("AutoTO logout failed:", error);
       alert("Не удалось завершить выход: " + (error.message || "ошибка"));
