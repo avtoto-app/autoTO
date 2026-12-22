@@ -643,6 +643,31 @@ function showGarage(){
   $('#navHome').classList.remove('active');$('#navGarage').classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
+let garageLongPressTimer=null;
+let garageLongPressCarId=null;
+function garagePressStart(event,id){
+  if(id==S.id||event.button>0)return;
+  clearTimeout(garageLongPressTimer);
+  garageLongPressTimer=setTimeout(()=>{
+    garageLongPressCarId=id;
+    garageInactiveCarMenu(id);
+  },550);
+}
+function garagePressEnd(){
+  clearTimeout(garageLongPressTimer);
+  garageLongPressTimer=null;
+}
+function garageCardClick(id){
+  if(garageLongPressCarId===id){garageLongPressCarId=null;return}
+  chooseGarageCar(id);
+}
+function garageContextMenu(event,id){
+  if(id==S.id)return;
+  event.preventDefault();
+  garagePressEnd();
+  garageLongPressCarId=id;
+  garageInactiveCarMenu(id);
+}
 function garageRender(){
   const box=$('#garageGrid');if(!box)return;
   const count=G.cars.length;
@@ -653,8 +678,9 @@ function garageRender(){
     const brand=esc(c.brand||'Автомобиль');
     const model=esc(c.model||(!c.brand?'Новая машина':''));
     const photo=carImageFor(c);
-    return `<div class="garage-card ${c.id==S.id?'active':''}" role="button" tabindex="0" aria-label="${esc(c.car||'Автомобиль')}, ${c.id==S.id?'текущий автомобиль':'открыть автомобиль'}" onclick="chooseGarageCar(${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseGarageCar(${c.id})}">
-      <div class="garage-card-top"><span class="garage-brand">${brand}</span><button type="button" class="garage-menu-btn" aria-label="Действия с автомобилем" title="Действия" onclick="event.stopPropagation();garageCarMenu(${c.id})">⋯</button></div>
+    const inactive=c.id!=S.id;
+    return `<div class="garage-card ${inactive?'inactive-context-target':'active'}" role="button" tabindex="0" aria-label="${esc(c.car||'Автомобиль')}, ${inactive?'долгое нажатие — действия, короткое — выбрать':'текущий автомобиль'}" onclick="garageCardClick(${c.id})" onpointerdown="garagePressStart(event,${c.id})" onpointerup="garagePressEnd()" onpointercancel="garagePressEnd()" onpointerleave="garagePressEnd()" oncontextmenu="garageContextMenu(event,${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();garageCardClick(${c.id})}else if((event.key==='F10'&&event.shiftKey)||event.key==='ContextMenu'){event.preventDefault();garageContextMenu(event,${c.id})}">
+      <div class="garage-card-top"><span class="garage-brand">${brand}</span></div>
       <div class="garage-visual"><img class="${photo.real?'real-car':''}" src="${photo.src}" alt="${esc(photo.alt)}" loading="eager" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='images/car-cover.png';this.classList.remove('real-car')"></div>
       <div class="garage-name">${model||brand}</div>
       <div class="garage-year">${c.year?esc(c.year)+' год выпуска':'Год не указан'}</div>
@@ -662,11 +688,10 @@ function garageRender(){
     </div>`;
   }).join('');
 }
-function garageCarMenu(id){
-  const c=G.cars.find(x=>x.id==id);if(!c)return;
+function garageInactiveCarMenu(id){
+  const c=G.cars.find(x=>x.id==id);if(!c||c.id==S.id)return;
   sheet(`<h3>${esc(c.car||'Автомобиль')}</h3><div class="garage-menu-list">
-    <button onclick="garageEditCar(${id})">Редактировать автомобиль</button>
-    ${c.id==S.id?'':'<button onclick="chooseGarageCar('+id+');hide()">Сделать текущим</button>'}
+    <button onclick="hide();chooseGarageCar(${id})">Сделать текущим</button>
     <button class="danger" onclick="hide();delCar(${id})">Удалить автомобиль</button>
     <button class="s" onclick="hide()">Отмена</button>
   </div>`);
