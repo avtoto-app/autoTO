@@ -604,6 +604,287 @@ input,select{
  .garage-card:hover{transform:translateY(-2px)}
 }
 
+
+
+/* AutoTO — premium redesign v2. A stronger, coherent interface pass. */
+:root{
+  --bg:#080b0e;
+  --panel:#12181e;
+  --panel2:#1a2229;
+  --ink:#f3f5f7;
+  --mut:#929da7;
+  --line:#2a343d;
+  --acc:#e8b84e;
+  --acc-light:#f6d98b;
+  --acc-deep:#936a1e;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% 2%,rgba(232,184,78,.10),transparent 31rem),
+    radial-gradient(ellipse at 50% 42%,rgba(75,94,110,.09),transparent 55rem),
+    #080b0e;
+}
+main{width:min(100%,1120px);padding-top:25px}
+.apphead{
+  min-height:58px;
+  margin-bottom:22px;
+  padding:0 2px 15px;
+  border-bottom:1px solid rgba(151,165,177,.13);
+}
+.brand{font-size:15px;letter-spacing:.11em;gap:12px}
+.brandmark{
+  background:linear-gradient(145deg,#ffd978,#d99d2e 62%,#8d621b);
+  color:#17130a;
+  border:1px solid #ffe5a477;
+  border-radius:13px;
+  box-shadow:0 5px 22px #dca72e24,inset 0 1px 0 #fff8;
+}
+.settings-btn,.garage-menu-btn{
+  background:linear-gradient(145deg,#202a33,#12181e);
+  border:1px solid #34414c;
+  box-shadow:inset 0 1px 0 #ffffff0b,0 6px 18px #0003;
+}
+.hero{
+  min-height:452px;
+  margin:0 0 27px;
+  padding:18px 22px 22px;
+  border:1px solid #303a43;
+  border-radius:27px;
+  background:
+    radial-gradient(ellipse at 50% 47%,rgba(143,158,170,.105),transparent 53%),
+    linear-gradient(155deg,#171f26 0%,#10161b 56%,#0d1217 100%);
+  box-shadow:0 22px 55px #0005,inset 0 1px 0 #ffffff0b;
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  z-index:4;
+  top:0;left:8%;right:8%;height:1px;
+  background:linear-gradient(90deg,transparent,#e6c47788,transparent);
+  pointer-events:none;
+}
+.hero:after{
+  width:min(80vw,610px);
+  height:min(80vw,610px);
+  top:20px;
+  background:radial-gradient(circle,rgba(170,184,195,.13),rgba(83,99,112,.045) 47%,transparent 72%);
+}
+.hero-brand{
+  color:#e4e8eb;
+  letter-spacing:.22em;
+  min-height:38px;
+  text-shadow:0 2px 16px #0008;
+}
+.hero-brand img{filter:none;opacity:1}
+.hero-carname{
+  font-size:clamp(58px,12vw,108px);
+  font-weight:900;
+  letter-spacing:-.09em;
+  text-shadow:0 7px 30px #000b;
+}
+.hero.kia-cerato .hero-carname{font-size:clamp(68px,14vw,116px)}
+.hero-visual{top:102px;height:268px;width:min(110%,790px)}
+.hero-visual img{filter:drop-shadow(0 24px 28px #000b) contrast(1.04)}
+.hero.kia-cerato .hero-visual{top:88px;height:286px}
+.hero-info{
+  margin-top:265px;
+  padding-top:16px;
+  border-top:1px solid rgba(158,174,186,.14);
+}
+.hero-meta{font-size:12px;letter-spacing:.04em;color:#a1acb5;margin-bottom:15px}
+.hero-km-label{
+  text-transform:uppercase;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.19em;
+  color:#a0aab3;
+}
+.hero-km{
+  font-size:clamp(38px,5vw,52px);
+  font-weight:800;
+  letter-spacing:.015em;
+  text-shadow:0 5px 24px #0008;
+}
+.hero-km small{font-size:12px;color:#a5afb8}
+.hero-actions{justify-content:center;gap:10px;margin-top:17px}
+.hero-actions .p,.p{
+  background:linear-gradient(135deg,#f5d17b,#dca83e 68%,#bd8726);
+  color:#17130a;
+  border:1px solid #ffe2a34d;
+  box-shadow:0 8px 24px #c28a2628,inset 0 1px 0 #fff8;
+  border-radius:13px;
+}
+.hero-actions .s,.s{
+  background:linear-gradient(145deg,#26313a,#171f26);
+  border:1px solid #3a4853;
+  border-radius:13px;
+}
+.stats-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 2px 11px;
+  color:#dce2e7;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+.stats-hint{
+  color:#788590;
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.stats{gap:12px;margin:0 0 30px}
+.stat{
+  min-height:132px;
+  padding:18px;
+  border-radius:18px;
+  background:linear-gradient(155deg,#1a232b,#11171d 72%);
+  border:1px solid #303c46;
+  box-shadow:0 12px 28px #0003,inset 0 1px 0 #ffffff0b;
+}
+.stat:before{left:18px;right:18px;background:linear-gradient(90deg,transparent,#e8c87966,transparent)}
+.stat-label{
+  color:#a6b0b9;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.045em;
+}
+.stat-value{font-size:clamp(23px,2.5vw,29px);font-weight:850;letter-spacing:-.055em}
+.stat-note{font-size:11px;color:#87939d}
+.sectionhead{
+  margin:33px 1px 15px;
+  padding-bottom:13px;
+  border-bottom:1px solid rgba(151,165,177,.15);
+}
+.sectionhead h2{font-size:23px;letter-spacing:-.045em;font-weight:850}
+.sectionhead p{font-size:12px;color:#89959f}
+.tabs{
+  background:#0d1318;
+  border:1px solid #2b3741;
+  border-radius:14px;
+  padding:5px;
+  gap:5px;
+  margin-bottom:15px;
+}
+.tabs button{border-radius:10px;padding:11px 12px;font-size:12px;font-weight:800;letter-spacing:.02em}
+.tabs button.on{
+  background:linear-gradient(135deg,#f1c96e,#d9a53b);
+  color:#17130a;
+  box-shadow:0 4px 14px #c18b2a25;
+}
+.it{
+  padding:16px 17px;
+  margin-bottom:10px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#192129,#11171d);
+  border:1px solid #2b3741;
+  border-left:3px solid #46535e;
+  box-shadow:0 7px 18px #0002,inset 0 1px 0 #ffffff08;
+}
+.it.ok{border-left-color:#3eae7a}
+.it.warn{border-left-color:#d6a344}
+.it.bad{border-left-color:#db665d}
+.it:hover{background:linear-gradient(145deg,#202b34,#151d24);border-color:#52616d}
+.top,.panel{
+  padding:19px;
+  border-radius:17px;
+  background:linear-gradient(150deg,#192129,#11171d);
+  border:1px solid #2d3943;
+  box-shadow:0 9px 24px #0002,inset 0 1px 0 #ffffff08;
+}
+.top>b{font-size:14px;letter-spacing:.01em}
+.note{color:#7f8b95;font-size:11px}
+.garage-heading{
+  margin:2px 0 23px;
+  padding:0 1px 15px;
+  border-bottom:1px solid rgba(151,165,177,.15);
+}
+.garage-heading h1{font-size:30px;letter-spacing:-.055em}
+.garage-count{font-size:11px;letter-spacing:.035em}
+.garage-card{
+  min-height:292px;
+  padding:18px;
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 50% 47%,rgba(140,157,171,.11),transparent 57%),
+    linear-gradient(150deg,#1b252d,#10161c 75%);
+  border:1px solid #303c46;
+  box-shadow:0 14px 32px #0003,inset 0 1px 0 #ffffff0b;
+}
+.garage-card.active{
+  border-color:#c49b4e;
+  box-shadow:inset 0 0 0 1px #d5ad5d33,0 14px 34px #0004;
+}
+.garage-brand{font-size:10px;letter-spacing:.2em;color:#b1bbc4}
+.garage-name{font-size:24px;letter-spacing:-.055em;margin-top:20px}
+.garage-km{font-size:22px}
+.add-car{
+  border:1px dashed #596773;
+  background:linear-gradient(145deg,#182129,#10161c);
+  border-radius:22px;
+  color:#b6c0c8;
+}
+.bottomnav{
+  padding-top:11px;
+  background:rgba(8,12,16,.91);
+  border-top:1px solid #2a343d;
+  box-shadow:0 -12px 35px #0005;
+}
+.navinner{max-width:570px;gap:9px}
+.navbtn{
+  min-height:46px;
+  border-radius:14px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+.navbtn.active{
+  color:#f0cb78;
+  background:linear-gradient(145deg,#28271f,#171d22);
+  box-shadow:inset 0 0 0 1px #d2ae6238,0 5px 16px #0003;
+}
+#sh{
+  background:linear-gradient(155deg,#1b252d,#10161c);
+  border-color:#35414b;
+}
+input,select{background:#0d141a;border-color:#35424c}
+@media(max-width:680px){
+  main{padding:14px 14px 128px}
+  .apphead{padding-bottom:12px;margin-bottom:15px}
+  .hero{
+    min-height:358px;
+    padding:13px 12px 17px;
+    margin-bottom:20px;
+    border-radius:22px;
+  }
+  .hero-brand{min-height:31px}
+  .hero-visual{top:73px;height:222px;width:114%}
+  .hero.kia-cerato .hero-visual{top:70px;height:232px;width:116%}
+  .hero-carname{font-size:clamp(48px,13vw,82px);margin:8px 0 -12px}
+  .hero.kia-cerato .hero-carname{font-size:clamp(59px,16vw,88px)}
+  .hero-info{margin-top:207px;padding-top:13px}
+  .hero-meta{margin-bottom:11px;font-size:11px}
+  .hero-km{font-size:clamp(36px,9vw,46px)}
+  .hero-actions{margin-top:14px;gap:7px}
+  .hero-actions button{font-size:12px;padding:11px 9px}
+  .stats-head{margin:0 2px 9px}
+  .stats{margin:0 -14px 25px;padding:0 14px 5px;gap:9px}
+  .stat{flex-basis:78%;min-height:126px;padding:15px;border-radius:16px}
+  .sectionhead{margin-top:27px}
+  .sectionhead h2{font-size:21px}
+  .garage-card{min-height:260px}
+  .garage-visual{height:116px}
+}
+@media(max-width:680px) and (max-height:740px){
+  .hero{min-height:326px}
+  .hero-visual{top:60px;height:198px}
+  .hero.kia-cerato .hero-visual{top:58px;height:204px}
+  .hero-info{margin-top:180px}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
