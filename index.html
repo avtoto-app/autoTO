@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="autoto-home-icon-v2.png">
 <link rel="preload" as="image" href="images/car-cover.png">
+<link rel="preload" as="image" href="images/kia-cerato-2012.png">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
@@ -49,8 +50,6 @@ h3{margin:0 0 8px;font-size:19px}
 .hero-meta{font-size:12px;color:var(--mut);text-align:center;margin:0 0 16px}
 .hero-visual{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);width:min(112%,760px);height:260px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hero-visual img{width:100%;max-width:none;height:100%;max-height:none;object-fit:contain;opacity:1;mix-blend-mode:screen;background:transparent;filter:drop-shadow(0 20px 24px #0009)}
-.hero-visual img.real-car{mix-blend-mode:normal;filter:drop-shadow(0 18px 22px #0009)}
-.garage-visual img.real-car{mix-blend-mode:normal;filter:drop-shadow(0 10px 14px #0009)}
 .hero-km-label{font-size:12px;color:var(--mut);margin-bottom:5px}
 .hero-km{display:flex;align-items:baseline;justify-content:center;gap:8px;font:800 clamp(32px,5vw,47px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;color:#fff;font-variant-numeric:tabular-nums}
 .hero-km small{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--mut);letter-spacing:0;margin:0}
@@ -422,10 +421,6 @@ main{padding-bottom:190px}
 
 
 
-.cerato-color-box{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.cerato-color-box label{display:block;margin:0 0 10px}
-.cerato-color-preview{display:block;width:100%;max-height:230px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#111}
-.cerato-color-caption{font-size:12px;line-height:1.45;color:var(--muted);margin-top:8px}
 </style>
   <script src="diagnostics.js"></script>
 </head>
@@ -457,6 +452,37 @@ main{padding-bottom:190px}
         </div>
       </div>
     </section>
+    <script>
+    (function(){
+      try{
+        const data=JSON.parse(localStorage.getItem('autoto-v1')||'null');
+        let cars=Array.isArray(data?.cars)?data.cars:(Array.isArray(data?.items)?[data]:[]);
+        if(!cars.length)return;
+        const car=cars.find(c=>String(c.id)===String(data.cur))||cars[0];
+        if(!car)return;
+        const brand=String(car.brand||'').trim(),model=String(car.model||car.car||'').trim();
+        const brandEl=document.getElementById('heroBrand');
+        const carEl=document.getElementById('car');
+        const imageEl=document.getElementById('heroCarImage');
+        const kmEl=document.getElementById('heroKm');
+        const metaEl=document.getElementById('heroMeta');
+        if(brandEl){
+          const logos={'Kia':'kia.svg','Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg','Hyundai':'hyundai.svg'};
+          if(logos[brand]){
+            const img=document.createElement('img');img.alt=brand+' — логотип';img.dataset.brand=brand;img.src='images/brands/'+logos[brand];brandEl.replaceChildren(img);
+          }else brandEl.textContent=brand||'ВАШ АВТОМОБИЛЬ';
+        }
+        if(carEl)carEl.textContent=model||'ВЫБЕРИТЕ МОДЕЛЬ';
+        if(imageEl){
+          const isCerato=brand.toLowerCase()==='kia'&&model.toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(car.year)>=2008&&Number(car.year)<=2013;
+          imageEl.src=isCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
+          imageEl.alt=isCerato?'Kia Cerato II 2012':'Автомобиль, полностью накрытый чёрным сатином';
+        }
+        if(kmEl)kmEl.innerHTML=(car.km==null?'— — —':Math.round(Number(car.km)).toLocaleString('ru-RU'))+' <small>км</small>';
+        if(metaEl)metaEl.textContent=[car.year||'',car.eng?car.eng+' л':'',car.attrs&&car.attrs.fuel||''].filter(Boolean).join(' · ')||'Нажмите на название, чтобы изменить автомобиль';
+      }catch(e){}
+    })();
+    </script>
 
     <div class="stats-head"><span>Сводка автомобиля</span><span class="stats-hint">Листайте <span aria-hidden="true">→</span></span></div>
     <div class="stats" role="list" aria-label="Сводка по автомобилю">
@@ -548,7 +574,7 @@ function dd(k,all){
 }
 function pick(k,v){
   if(k=='b'){$('#cb').value=v;$('#cm').value='';cl();$('#cm').focus()}
-  else{$('#cm').value=v;cl();if(document.activeElement)document.activeElement.blur()}updateCeratoColorPicker();
+  else{$('#cm').value=v;cl();if(document.activeElement)document.activeElement.blur()}
 }
 let G=null,S=null,pendingCar=null,pendingPrevious=null;
 try{G=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -777,9 +803,8 @@ function renderBrandLogo(brand){
   el.appendChild(img);
 }
 function carImageFor(c){
-  const kiaCeratoII=String(c.brand||'').trim().toLowerCase()==='kia'&&/cerato/.test(String(c.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,''))&&Number(c.year)>=2008&&Number(c.year)<=2013;
-  if(kiaCeratoII){const color=CERATO_TD_COLOR_PHOTOS[c.color]||CERATO_TD_COLOR_PHOTOS.silver;return{src:color.src,alt:'Kia Cerato II TD, '+color.label.toLowerCase(),real:true};}
-  return{src:'images/car-cover.png',alt:'Автомобиль, полностью накрытый чёрным сатином',real:false};
+  const kiaCeratoII=String(c.brand||'').toLowerCase()==='kia'&&String(c.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(c.year)>=2008&&Number(c.year)<=2013;
+  return kiaCeratoII?{src:'images/kia-cerato-2012.png',alt:'Kia Cerato II 2012',real:true}:{src:'images/car-cover.png',alt:'Автомобиль, полностью накрытый чёрным сатином',real:false};
 }
 function preloadCarAssets(){
   const urls=new Set(G.cars.map(c=>carImageFor(c).src));
@@ -795,8 +820,7 @@ function render(){
   const heroImage=carImageFor(S),heroCarImage=$('#heroCarImage');
   heroCarImage.src=heroImage.src;
   heroCarImage.alt=heroImage.alt;
-  heroCarImage.classList.toggle('real-car',!!heroImage.real);
-  heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png';heroCarImage.classList.remove('real-car')};
+  heroCarImage.onerror=()=>{heroCarImage.onerror=null;heroCarImage.src='images/car-cover.png'};
   const modelName=S.model||(!S.brand?(S.car||'ВЫБЕРИТЕ МОДЕЛЬ'):'ВЫБЕРИТЕ МОДЕЛЬ');
   $('#car').textContent=modelName;
   $('#car').dataset.model=modelName;
@@ -1201,37 +1225,9 @@ async function autoToggle(){
   try{await autoStart()}catch(e){G.autoOn=0;save();alert('Не удалось включить: '+e.message)}
   render();
 }
-const CERATO_TD_COLOR_PHOTOS={
-  silver:{label:'Серебристый',src:'images/cerato-cutouts/cerato-silver.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_EX_2012_(16327383480).jpg',author:'order_242'},
-  white:{label:'Белый',src:'images/cerato-cutouts/cerato-white.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(14824770216).jpg',author:'order_242'},
-  gray:{label:'Серый',src:'images/cerato-cutouts/cerato-gray.png',page:'https://commons.wikimedia.org/wiki/File:Kia_Cerato_1.6_SX_2012_(9362478294).jpg',author:'order_242'}
-};
-function isCeratoTdForm(){
-  const bi=$('#cb'),mi=$('#cm'),yi=$('#cy');
-  const brand=(bi?bi.value:S?.brand||'').trim().toLowerCase();
-  const model=(mi?mi.value:S?.model||'').toLowerCase();
-  const year=Number(yi?yi.value:S?.year||0);
-  return brand==='kia'&&/cerato/.test(model.replace(/[^a-zа-яё]/gi,''))&&year>=2008&&year<=2013;
-}
-function updateCeratoColorPicker(){
-  const box=$('#ceratoColorBox');if(!box)return;
-  if(!isCeratoTdForm()){box.innerHTML='';return}
-  const selected=$('#ceratoColor')?.value||S.color||'silver';
-  const p=CERATO_TD_COLOR_PHOTOS[selected]||CERATO_TD_COLOR_PHOTOS.silver;
-  box.innerHTML='<div class="cerato-color-box"><label>Цвет кузова<select id="ceratoColor" onchange="updateCeratoColorPreview()">'+
-    Object.entries(CERATO_TD_COLOR_PHOTOS).map(([key,v])=>'<option value="'+key+'"'+(key===selected?' selected':'')+'>'+v.label+'</option>').join('')+
-    '</select></label><img class="cerato-color-preview" id="ceratoColorPreview" src="'+p.src+'" alt="Kia Cerato II TD, '+p.label.toLowerCase()+'" loading="lazy"><div class="cerato-color-caption" id="ceratoColorCaption">Фотография Cerato II TD в визуально соответствующем цвете. Автор: '+p.author+'. <a href="'+p.page+'" target="_blank" rel="noopener">Источник и лицензия CC BY-SA 2.0</a>. Заводской код именно этого автомобиля не подтверждён.</div></div>';
-}
-function updateCeratoColorPreview(){
-  const key=$('#ceratoColor')?.value||'silver',p=CERATO_TD_COLOR_PHOTOS[key]||CERATO_TD_COLOR_PHOTOS.silver;
-  const img=$('#ceratoColorPreview'),caption=$('#ceratoColorCaption');
-  if(img){img.src=p.src;img.alt='Kia Cerato II TD, '+p.label.toLowerCase()}
-  if(caption)caption.innerHTML='Фотография Cerato II TD в визуально соответствующем цвете. Автор: '+p.author+'. <a href="'+p.page+'" target="_blank" rel="noopener">Источник и лицензия CC BY-SA 2.0</a>. Заводской код именно этого автомобиля не подтверждён.';
-}
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b');updateCeratoColorPicker()"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m');updateCeratoColorPicker()"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()" onchange="updateCeratoColorPicker()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><div id="ceratoColorBox"></div><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
-  updateCeratoColorPicker();
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013?'':''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
@@ -1245,7 +1241,7 @@ function saveCar(){
   }
   const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
-  S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;const ceratoColor=$('#ceratoColor');if(ceratoColor)S.color=ceratoColor.value;
+  S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
   S.car=[b,m].filter(Boolean).join(' ');
   if(pendingCar===S){
