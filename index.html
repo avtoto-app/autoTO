@@ -422,6 +422,188 @@ main{padding-bottom:190px}
 
 
 
+
+
+/* Premium visual refresh — first pass: visual-only, preserving all app behavior. */
+:root{
+ --bg:#090c0f;
+ --panel:#12171c;
+ --panel2:#1a2026;
+ --ink:#f2f4f6;
+ --mut:#929ca6;
+ --line:#252d35;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,rgba(196,166,111,.085),transparent 38%),
+  radial-gradient(ellipse at 50% 42%,rgba(75,88,101,.075),transparent 58%),
+  var(--bg);
+}
+.apphead{margin-bottom:20px}
+.brand{gap:12px;font-size:16px;letter-spacing:.075em}
+.brandmark{
+ background:linear-gradient(145deg,#e1e5e8,#8e9aa4 54%,#5a6670);
+ color:#111820;
+ border:1px solid #ffffff24;
+ border-radius:12px;
+ box-shadow:0 5px 20px #0005,inset 0 1px 0 #ffffff80;
+}
+.settings-btn{
+ background:linear-gradient(145deg,#1b2229,#11161b);
+ border-color:#303943;
+ border-radius:14px;
+ box-shadow:0 5px 16px #0003,inset 0 1px 0 #ffffff08;
+}
+.hero{margin-bottom:22px}
+.hero:after{
+ width:min(88vw,650px);
+ height:min(88vw,650px);
+ top:4px;
+ background:radial-gradient(circle,rgba(168,180,190,.105) 0%,rgba(78,91,103,.045) 42%,transparent 72%);
+}
+.hero-brand{color:#d0d5da;letter-spacing:.2em}
+.hero-carname{
+ font-weight:850;
+ letter-spacing:-.085em;
+ text-shadow:0 5px 28px #0008;
+}
+.hero-meta{color:#89949e;letter-spacing:.025em}
+.hero-km-label{
+ color:#87929c;
+ text-transform:uppercase;
+ letter-spacing:.16em;
+ font-size:10px;
+ font-weight:750;
+}
+.hero-km{
+ font-size:clamp(35px,5.2vw,50px);
+ font-weight:750;
+ letter-spacing:.015em;
+ text-shadow:0 4px 24px #0007;
+}
+.hero-km small{color:#8f9aa4}
+.hero-actions{gap:10px}
+.hero-actions .p{
+ background:linear-gradient(135deg,#f5c85a,#dca72e);
+ box-shadow:0 7px 22px #dca72e20,inset 0 1px 0 #fff6;
+ border-radius:12px;
+}
+.hero-actions .s{
+ background:linear-gradient(145deg,#202830,#151b21);
+ border-color:#35414b;
+ border-radius:12px;
+}
+.stats{gap:13px}
+.stat{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(145deg,#171e24 0%,#11161b 100%);
+ border:1px solid #29333c;
+ border-radius:18px;
+ padding:17px;
+ box-shadow:0 10px 28px #0002,inset 0 1px 0 #ffffff08;
+}
+.stat:before{
+ content:"";
+ position:absolute;
+ top:0;left:17px;right:17px;height:1px;
+ background:linear-gradient(90deg,transparent,#aab6c055,transparent);
+}
+.stat-label{
+ color:#98a3ad;
+ font-size:11px;
+ font-weight:650;
+ letter-spacing:.035em;
+}
+.stat-value{font-size:24px;letter-spacing:-.045em}
+.stat-note{color:#7f8a94}
+.panel,.top{
+ background:linear-gradient(145deg,#171e24 0%,#11161b 100%);
+ border-color:#29333c;
+ border-radius:18px;
+ box-shadow:0 9px 26px #0002,inset 0 1px 0 #ffffff07;
+}
+.it{
+ background:linear-gradient(145deg,#171e24,#12171c);
+ border-color:#2a343d;
+ border-left-width:2px;
+ border-radius:14px;
+}
+.it:hover{background:#1b232a;border-color:#46515c}
+.p{
+ background:linear-gradient(135deg,#f5c85a,#dca72e);
+ border-radius:12px;
+ box-shadow:inset 0 1px 0 #fff5;
+}
+.s{
+ background:linear-gradient(145deg,#202830,#151b21);
+ border-color:#35414b;
+ border-radius:12px;
+}
+.sectionhead{margin-top:30px}
+.sectionhead h2{font-size:20px;letter-spacing:-.035em}
+.garage-card{
+ background:
+  radial-gradient(circle at 100% 0%,rgba(177,190,201,.075),transparent 34%),
+  linear-gradient(145deg,#1a2229 0%,#11171c 100%);
+ border-color:#2b353e;
+ border-radius:20px;
+ box-shadow:0 12px 30px #0002,inset 0 1px 0 #ffffff08;
+}
+.garage-card.active{
+ border-color:#b99a5c;
+ box-shadow:inset 0 0 0 1px #b99a5c30,0 12px 30px #0003;
+}
+.garage-card.active .garage-brand{color:#d6b66f}
+.garage-menu-btn{
+ background:#1b232a;
+ border-color:#34404a;
+ border-radius:12px;
+}
+.add-car{
+ background:linear-gradient(145deg,#171e24,#11161b);
+ border-color:#46525d;
+ border-radius:20px;
+}
+.bottomnav{
+ background:rgba(12,16,20,.88);
+ border-top-color:#252e36;
+ box-shadow:0 -10px 34px #0003;
+}
+.navinner{gap:7px}
+.navbtn{border-radius:13px;letter-spacing:.01em}
+.navbtn.active{
+ background:linear-gradient(135deg,#292a27,#1b2024);
+ color:#e4c47f;
+ box-shadow:inset 0 0 0 1px #c5a35b30;
+}
+#sh{
+ background:linear-gradient(155deg,#1b2229,#11161b);
+ border-color:#303b45;
+ box-shadow:0 -18px 55px #0009;
+}
+input,select{
+ background:#10161b;
+ border-color:#303b45;
+ border-radius:12px;
+}
+@media(max-width:680px){
+ .apphead{margin-bottom:16px}
+ .hero{margin-bottom:17px}
+ .hero-km{font-size:clamp(35px,9vw,45px)}
+ .stat{
+  border-radius:17px;
+  padding:15px;
+ }
+ .sectionhead{margin-top:25px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .stat,.panel,.garage-card,.it,.navbtn,.p,.s{
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+ }
+ .garage-card:hover{transform:translateY(-2px)}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
