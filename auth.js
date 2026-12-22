@@ -5,6 +5,7 @@
   const DB_NAME = "autoto";
   const STORE_NAME = "s";
   const TOKEN_KEY = "autoto-auth-token-v1";
+  const BASELINE_KEY = "autoto-cloud-baseline-v1";
 
   let currentUser = null;
   let busy = false;
@@ -12,6 +13,8 @@
   let syncBusy = false;
   let cloudState = null;
   let syncMessage = "";
+  let applyingCloudSnapshot = false;
+  let backgroundSyncTimer = null;
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -301,6 +304,91 @@
     return JSON.stringify(value);
   }
 
+  function comparableJson(value) {
+    if (value == null) return "null";
+    const copy = JSON.parse(JSON.stringify(value));
+    delete copy._savedAt;
+    return stableJson(copy);
+  }
+  async function readBaseline() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get(BASELINE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => { db.close(); reject(tx.error); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    });
+  }
+  async function writeBaseline(payload, revision) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put({ payload: payload == null ? null : JSON.parse(JSON.stringify(payload)), revision: Number(revision) || 0 }, BASELINE_KEY);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    });
+  }
+  async function applyCloudSnapshot(bridge, payload) {
+    applyingCloudSnapshot = true;
+    try { bridge.replaceSnapshot(payload); }
+    finally { applyingCloudSnapshot = false; }
+  }
+  function scheduleBackgroundSync() {
+    if (applyingCloudSnapshot || !currentUser) return;
+    clearTimeout(backgroundSyncTimer);
+    backgroundSyncTimer = setTimeout(() => { runBackgroundSync(); }, 1400);
+  }
+  async function runBackgroundSync() {
+    if (!currentUser || syncBusy || applyingCloudSnapshot || !navigator.onLine) return;
+    const bridge = window.AutoTOGarage;
+    if (!bridge || typeof bridge.getSnapshot !== "function" || typeof bridge.createSafetyBackup !== "function") return;
+    syncBusy = true;
+    try {
+      const baseline = await readBaseline();
+      if (!baseline || !Object.prototype.hasOwnProperty.call(baseline, "payload")) return;
+      const cloud = await garageRequest("GET");
+      const cloudPayload = cloud.exists ? cloud.payload : null;
+      const local = bridge.getSnapshot();
+      const base = comparableJson(baseline.payload);
+      const localChanged = comparableJson(local) !== base;
+      const cloudChanged = comparableJson(cloudPayload) !== base;
+      if (!localChanged && !cloudChanged) {
+        if ((Number(cloud.revision) || 0) !== (Number(baseline.revision) || 0)) await writeBaseline(cloudPayload, cloud.revision);
+        cloudState = cloud;
+        return;
+      }
+      if (localChanged && !cloudChanged) {
+        const result = await garageRequest("PUT", { expected_revision: Number(cloud.revision) || 0, payload: local });
+        cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
+        await writeBaseline(local, result.revision);
+        syncMessage = "Изменения автоматически сохранены в облаке.";
+        return;
+      }
+      if (!localChanged && cloudChanged) {
+        if (cloudPayload && Array.isArray(cloudPayload.cars) && cloudPayload.cars.length) {
+          const backup = await bridge.createSafetyBackup();
+          if (!backup || !backup.key) throw new Error("Не удалось подтвердить резервную копию");
+          await applyCloudSnapshot(bridge, cloudPayload);
+        }
+        await writeBaseline(cloudPayload, cloud.revision);
+        cloudState = cloud;
+        syncMessage = "Получены изменения из облака. Локальная резервная копия сохранена.";
+        return;
+      }
+      cloudState = cloud;
+      syncMessage = "Обнаружены одновременные изменения на устройствах. Обе версии сохранены без перезаписи; требуется разрешить конфликт.";
+    } catch (error) {
+      console.error("AutoTO background cloud sync:", error);
+      syncMessage = "Фоновая синхронизация не завершилась. Локальные данные сохранены.";
+    } finally {
+      syncBusy = false;
+      renderPanel();
+    }
+  }
+
   async function autoSyncOnLogin() {
     if (syncBusy || !currentUser) return;
     const bridge = window.AutoTOGarage;
@@ -327,7 +415,8 @@
       if (!localHasCars && cloudHasCars) {
         const backup = await bridge.createSafetyBackup();
         if (!backup || !backup.key) throw new Error("Не удалось подтвердить резервную копию устройства");
-        bridge.replaceSnapshot(cloud.payload);
+        await applyCloudSnapshot(bridge, cloud.payload);
+        await writeBaseline(bridge.getSnapshot(), cloud.revision);
         syncMessage = "Гараж автоматически восстановлен из облака. Предыдущая локальная копия сохранена.";
       } else if (localHasCars && !cloudHasCars) {
         const backup = await bridge.createSafetyBackup();
@@ -337,10 +426,13 @@
           payload: local
         });
         cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
+        await writeBaseline(local, result.revision);
         syncMessage = "Локальный гараж автоматически сохранён в облаке. Локальные данные не удалялись.";
       } else if (!localHasCars && !cloudHasCars) {
+        await writeBaseline(local, cloud.revision || 0);
         syncMessage = "Аккаунт подключён. Облачный и локальный гаражи пока пустые.";
-      } else if (stableJson(local) === stableJson(cloud.payload)) {
+      } else if (comparableJson(local) === comparableJson(cloud.payload)) {
+        await writeBaseline(local, cloud.revision);
         syncMessage = "Гараж уже синхронизирован с облаком.";
       } else {
         syncMessage = "На устройстве и в облаке есть разные версии гаража. АвтоТО сохранил обе копии без изменений. Проверьте их перед синхронизацией.";
@@ -398,6 +490,7 @@
         payload: local
       });
       cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
+      await writeBaseline(local, result.revision);
       syncMessage = "Гараж сохранён в облаке. Локальная копия сохранена и не удалялась.";
       alert(syncMessage);
     } catch (error) {
@@ -424,7 +517,8 @@
     try {
       const backup = await bridge.createSafetyBackup();
       if (!backup || !backup.key) throw new Error("Локальная резервная копия не подтверждена");
-      bridge.replaceSnapshot(cloudState.payload);
+      await applyCloudSnapshot(bridge, cloudState.payload);
+      await writeBaseline(bridge.getSnapshot(), cloudState.revision);
       syncMessage = "Облачная копия восстановлена. Предыдущие локальные данные сохранены в резервной копии на устройстве.";
       alert(syncMessage);
     } catch (error) {
@@ -541,6 +635,10 @@
     wrappedSettingsSheet.__autotoAuthWrapped = true;
     window.settingsSheet = wrappedSettingsSheet;
   }
+
+  window.AutoTOCloudSync = { schedule: scheduleBackgroundSync, flush: runBackgroundSync };
+  window.addEventListener("online", scheduleBackgroundSync);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleBackgroundSync(); });
 
   async function start() {
     attachPanel();
