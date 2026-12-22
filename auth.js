@@ -27,13 +27,33 @@
   async function readToken() {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const request = tx.objectStore(STORE_NAME).get(TOKEN_KEY);
-      request.onsuccess = () => resolve(typeof request.result === "string" ? request.result : null);
-      request.onerror = () => reject(request.error || new Error("Не удалось прочитать сессию"));
-      tx.oncomplete = () => db.close();
-      tx.onerror = () => { db.close(); reject(tx.error); };
-      tx.onabort = () => { db.close(); reject(tx.error); };
+      let token = null;
+      let settled = false;
+      const finishError = error => {
+        if (settled) return;
+        settled = true;
+        db.close();
+        reject(error || new Error("Не удалось прочитать сессию"));
+      };
+      let tx;
+      try {
+        tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).get(TOKEN_KEY);
+        request.onsuccess = () => {
+          token = typeof request.result === "string" ? request.result : null;
+        };
+        request.onerror = () => finishError(request.error);
+        tx.oncomplete = () => {
+          if (settled) return;
+          settled = true;
+          db.close();
+          resolve(token);
+        };
+        tx.onerror = () => finishError(tx.error);
+        tx.onabort = () => finishError(tx.error);
+      } catch (error) {
+        finishError(error);
+      }
     });
   }
 
