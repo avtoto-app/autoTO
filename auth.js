@@ -128,7 +128,7 @@
             <button class="p widebtn" id="autotoGarageUpload" type="button">Загрузить данные этого устройства</button>
             <button class="s widebtn" id="autotoGarageRestore" type="button">Восстановить данные из облака</button>
           </div>
-          <p class="m2" style="margin-top:9px">Синхронизация пока ручная. АвтоТО не объединяет разные версии автоматически и не заменяет данные без подтверждения.</p>
+          <p class="m2" style="margin-top:9px">После входа AutoTO автоматически проверяет облако. Если обе копии различаются, данные не перезаписываются.</p>
         </div>
       </div>`;
   }
@@ -223,6 +223,10 @@
       currentUser = result.user;
       sessionUnavailable = false;
       renderPanel();
+      // On every verified login, reconcile only unambiguous first-device cases.
+      // Never overwrite two non-empty, different copies automatically.
+      await autoSyncOnLogin();
+      renderPanel();
       return true;
     } catch (error) {
       console.error("AutoTO auth check failed:", error);
@@ -287,6 +291,68 @@
       throw new Error(result.error || ("Ошибка облачного API (HTTP " + response.status + ")"));
     }
     return result;
+  }
+
+  function stableJson(value) {
+    if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableJson(value[key])).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+
+  async function autoSyncOnLogin() {
+    if (syncBusy || !currentUser) return;
+    const bridge = window.AutoTOGarage;
+    if (!bridge || typeof bridge.getSnapshot !== "function" ||
+        typeof bridge.getSummary !== "function" ||
+        typeof bridge.createSafetyBackup !== "function" ||
+        typeof bridge.replaceSnapshot !== "function") {
+      syncMessage = "Аккаунт подключён. Автосинхронизация пока недоступна в этой версии приложения.";
+      return;
+    }
+
+    syncBusy = true;
+    syncMessage = "Проверяем облачный гараж после входа…";
+    renderPanel();
+    try {
+      const cloud = await garageRequest("GET");
+      cloudState = cloud;
+      const local = bridge.getSnapshot();
+      const summary = bridge.getSummary();
+      const localHasCars = summary.cars > 0;
+      const cloudHasCars = !!(cloud.exists && cloud.payload &&
+        Array.isArray(cloud.payload.cars) && cloud.payload.cars.length > 0);
+
+      if (!localHasCars && cloudHasCars) {
+        const backup = await bridge.createSafetyBackup();
+        if (!backup || !backup.key) throw new Error("Не удалось подтвердить резервную копию устройства");
+        bridge.replaceSnapshot(cloud.payload);
+        syncMessage = "Гараж автоматически восстановлен из облака. Предыдущая локальная копия сохранена.";
+      } else if (localHasCars && !cloudHasCars) {
+        const backup = await bridge.createSafetyBackup();
+        if (!backup || !backup.key) throw new Error("Не удалось подтвердить резервную копию устройства");
+        const result = await garageRequest("PUT", {
+          expected_revision: cloud.exists ? cloud.revision : 0,
+          payload: local
+        });
+        cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
+        syncMessage = "Локальный гараж автоматически сохранён в облаке. Локальные данные не удалялись.";
+      } else if (!localHasCars && !cloudHasCars) {
+        syncMessage = "Аккаунт подключён. Облачный и локальный гаражи пока пустые.";
+      } else if (stableJson(local) === stableJson(cloud.payload)) {
+        syncMessage = "Гараж уже синхронизирован с облаком.";
+      } else {
+        syncMessage = "На устройстве и в облаке есть разные версии гаража. АвтоТО сохранил обе копии без изменений. Проверьте их перед синхронизацией.";
+      }
+    } catch (error) {
+      console.error("AutoTO automatic cloud sync:", error);
+      syncMessage = "Вход выполнен, но автоматическая синхронизация не завершилась: " +
+        (error.message || "ошибка сети") + ". Локальные данные не изменены.";
+    } finally {
+      syncBusy = false;
+      renderPanel();
+    }
   }
 
   async function checkGarageCloud() {
