@@ -8,6 +8,7 @@
 
   let currentUser = null;
   let busy = false;
+  let sessionUnavailable = false;
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -93,6 +94,10 @@
       status.textContent = "Вы вошли: " + name;
       login.hidden = true;
       logout.hidden = false;
+    } else if (sessionUnavailable) {
+      status.textContent = "Не удалось проверить аккаунт из-за ошибки сети. Сохранённая сессия не удалена. Повторите проверку позже.";
+      login.hidden = false;
+      logout.hidden = true;
     } else {
       status.textContent = "Вы не вошли в аккаунт AutoTO.";
       login.hidden = false;
@@ -107,14 +112,16 @@
     } catch (error) {
       console.error("AutoTO auth storage:", error);
       currentUser = null;
+      sessionUnavailable = true;
       renderPanel();
-      return;
+      return false;
     }
 
     if (!token) {
       currentUser = null;
+      sessionUnavailable = false;
       renderPanel();
-      return;
+      return false;
     }
 
     try {
@@ -125,18 +132,30 @@
       });
       const result = await response.json().catch(() => ({}));
 
-      if (!response.ok || !result.authenticated || !result.user) {
+      if (response.status === 401 || response.status === 403 ||
+          (response.ok && (!result.authenticated || !result.user))) {
         await deleteToken();
         currentUser = null;
-      } else {
-        currentUser = result.user;
+        sessionUnavailable = false;
+        renderPanel();
+        return false;
       }
+
+      if (!response.ok) {
+        throw new Error("Сервер временно недоступен (HTTP " + response.status + ")");
+      }
+
+      currentUser = result.user;
+      sessionUnavailable = false;
+      renderPanel();
+      return true;
     } catch (error) {
       console.error("AutoTO auth check failed:", error);
       currentUser = null;
+      sessionUnavailable = true;
+      renderPanel();
+      return false;
     }
-
-    renderPanel();
   }
 
   async function exchangeHandoff(code) {
@@ -157,7 +176,10 @@
       }
 
       await writeToken(result.access_token);
-      await refreshSession();
+      const verified = await refreshSession();
+      if (!verified) {
+        throw new Error("Код принят, но сервер пока не подтвердил сессию. Токен сохранён; откройте настройки и повторите проверку позже.");
+      }
       alert("Вход в AutoTO через Telegram выполнен.");
     } catch (error) {
       console.error("AutoTO Telegram handoff failed:", error);
