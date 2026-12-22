@@ -885,6 +885,157 @@ input,select{background:#0d141a;border-color:#35424c}
   .hero-info{margin-top:180px}
 }
 
+
+
+/* AutoTO — refined graphite / titanium palette.
+   Remove loud gold gradients; keep warm metal as a restrained signature accent. */
+:root{
+  --bg:#0b0c0d;
+  --panel:#151719;
+  --panel2:#1d2022;
+  --ink:#f0efec;
+  --mut:#a09f99;
+  --line:#303234;
+  --acc:#b9aa89;
+  --acc-light:#d2c7ae;
+  --acc-deep:#80745d;
+}
+html,body{background-color:#0b0c0d;color:#f0efec}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(190,183,165,.055),transparent 34rem),
+    radial-gradient(ellipse at 50% 42%,rgba(112,121,125,.045),transparent 58rem),
+    #0b0c0d;
+}
+.brandmark{
+  background:linear-gradient(145deg,#d9d9d5,#a7aaa9 58%,#747a7c);
+  color:#17191a;
+  border:1px solid #f1f0e955;
+  box-shadow:0 4px 16px #0007,inset 0 1px 0 #fff9;
+}
+.settings-btn,.garage-menu-btn{
+  background:#191c1e;
+  border-color:#383b3c;
+  box-shadow:inset 0 1px 0 #ffffff08,0 5px 16px #0003;
+}
+.hero{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(157,163,162,.075),transparent 55%),
+    linear-gradient(155deg,#202325 0%,#171a1c 55%,#111416 100%);
+  border-color:#393c3d;
+  box-shadow:0 22px 55px #0007,inset 0 1px 0 #ffffff0a;
+}
+.hero:before{
+  background:linear-gradient(90deg,transparent,#c6c0ae55,transparent);
+}
+.hero:after{
+  background:radial-gradient(circle,rgba(184,190,187,.09),rgba(112,120,119,.025) 47%,transparent 72%);
+}
+.hero-brand{color:#e4e3df}
+.hero-meta{color:#aaaead}
+.hero-km-label{color:#aaaead}
+.hero-km small{color:#a7aaa8}
+.hero-info{border-top-color:#ffffff18}
+.hero-actions .p,.p{
+  background:linear-gradient(180deg,#e1ddd2,#c7c0b1);
+  color:#171817;
+  border:1px solid #f0ece1a8;
+  box-shadow:0 5px 16px #0003,inset 0 1px 0 #fff;
+  border-radius:12px;
+}
+.hero-actions .s,.s{
+  background:linear-gradient(180deg,#292d2f,#1d2022);
+  color:#e6e5e1;
+  border:1px solid #44494a;
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 #ffffff0a;
+}
+.stats-head{color:#e4e3df}
+.stats-hint{color:#858985}
+.stat{
+  background:linear-gradient(155deg,#202426,#171a1c 76%);
+  border-color:#393e3f;
+  box-shadow:0 12px 28px #0004,inset 0 1px 0 #ffffff08;
+}
+.stat:before{background:linear-gradient(90deg,transparent,#c5c0b366,transparent)}
+.stat-label{color:#b6b7b2}
+.stat-note{color:#929792}
+.sectionhead{border-bottom-color:#ffffff18}
+.sectionhead p{color:#929792}
+.tabs{
+  background:#111416;
+  border-color:#353a3b;
+}
+.tabs button.on{
+  background:linear-gradient(180deg,#d8d2c4,#bdb5a5);
+  color:#171817;
+  box-shadow:0 3px 12px #0004,inset 0 1px 0 #fff;
+}
+.it{
+  background:linear-gradient(145deg,#202426,#171a1c);
+  border-color:#373d3e;
+  border-left-color:#606867;
+  box-shadow:0 7px 18px #0003,inset 0 1px 0 #ffffff07;
+}
+.it:hover{background:#252a2b;border-color:#565d5d}
+.top,.panel{
+  background:linear-gradient(150deg,#202426,#171a1c);
+  border-color:#383e3f;
+  box-shadow:0 9px 24px #0003,inset 0 1px 0 #ffffff07;
+}
+.note{color:#929792}
+.garage-heading{border-bottom-color:#ffffff18}
+.garage-card{
+  background:
+    radial-gradient(ellipse at 50% 47%,rgba(158,165,161,.075),transparent 57%),
+    linear-gradient(150deg,#222729,#15191b 78%);
+  border-color:#3a4041;
+  box-shadow:0 14px 32px #0004,inset 0 1px 0 #ffffff08;
+}
+.garage-card.active{
+  border-color:#aaa18c;
+  box-shadow:inset 0 0 0 1px #b9aa8930,0 14px 34px #0005;
+}
+.garage-card.active .garage-brand{color:#d0c7b4}
+.garage-brand{color:#aeb2ad}
+.add-car{
+  border-color:#656b69;
+  background:linear-gradient(145deg,#202527,#15191b);
+  color:#c2c4be;
+}
+.bottomnav{
+  background:rgba(11,13,14,.94);
+  border-top-color:#303536;
+  box-shadow:0 -12px 35px #0006;
+}
+.navbtn.active{
+  color:#d5c9ad;
+  background:linear-gradient(145deg,#292b29,#1c2021);
+  box-shadow:inset 0 0 0 1px #b9aa8930,0 5px 16px #0004;
+}
+#sh{
+  background:linear-gradient(155deg,#222729,#15191b);
+  border-color:#3b4243;
+}
+input,select{
+  background:#111517;
+  border-color:#3a4142;
+  color:#efeee9;
+}
+input:focus,select:focus{
+  border-color:#a99d81;
+  box-shadow:0 0 0 3px #b9aa891c;
+}
+button:focus-visible,a:focus-visible{
+  outline:2px solid #c8b994;
+  outline-offset:3px;
+}
+@media(hover:hover){
+  .p:hover{background:linear-gradient(180deg,#eee9dd,#d2cbbb);filter:brightness(1.02)}
+  .s:hover{background:linear-gradient(180deg,#343a3b,#252a2c);border-color:#5a6262}
+  .navbtn:hover:not(.active){background:#202526}
+}
+
 </style>
   <script src="diagnostics.js"></script>
 </head>
