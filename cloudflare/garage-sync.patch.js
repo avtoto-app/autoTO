@@ -63,6 +63,11 @@ async function putGarage(request, env) {
   const user = await getGarageUser(request, env);
   if (!user) return json({ error: "Unauthorized" }, 401);
 
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return json({ error: "Content-Type must be application/json" }, 415);
+  }
+
   const raw = await request.text();
   if (new TextEncoder().encode(raw).byteLength > 2 * 1024 * 1024) {
     return json({ error: "Payload too large" }, 413);
