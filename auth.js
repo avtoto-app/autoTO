@@ -124,14 +124,10 @@
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
         <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
         <div id="autotoGarageSync" style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px" hidden>
-          <h3>Облачный гараж</h3>
-          <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Проверьте, есть ли копия в облаке.</p>
-          <button class="s widebtn" id="autotoGarageCheck" type="button">Проверить облако</button>
-          <div id="autotoGarageActions" style="display:grid;gap:8px;margin-top:8px" hidden>
-            <button class="p widebtn" id="autotoGarageUpload" type="button">Загрузить данные этого устройства</button>
-            <button class="s widebtn" id="autotoGarageRestore" type="button">Восстановить данные из облака</button>
-          </div>
-          <p class="m2" style="margin-top:9px">После входа AutoTO автоматически проверяет облако. Если обе копии различаются, данные не перезаписываются.</p>
+          <h3>Облачная синхронизация</h3>
+          <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Автоматическая синхронизация проверяет облачный гараж…</p>
+          <div id="autotoGarageActions" hidden></div>
+          <p class="m2" style="margin-top:9px">Изменения гаража автоматически синхронизируются между устройствами. Если версии расходятся, AutoTO сохраняет обе копии и сообщает о конфликте.</p>
         </div>
       </div>`;
   }
@@ -252,7 +248,7 @@
       return;
     }
     if (syncMessage) status.textContent = syncMessage;
-    else if (!cloudState) status.textContent = "Нажмите «Проверить облако», чтобы узнать, есть ли сохранённый гараж.";
+    else if (!cloudState) status.textContent = "Автоматическая синхронизация ожидает подключения к облаку.";
     else if (!cloudState.exists) status.textContent = "В облаке пока нет гаража. Локальные данные не затронуты.";
     else {
       const date = cloudState.updated_at ? new Date(cloudState.updated_at.replace(" ", "T") + "Z").toLocaleString("ru-RU") : "дата неизвестна";
