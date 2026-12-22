@@ -619,6 +619,7 @@ const save=()=>{
   }).catch(e=>console.error('AutoTO: IndexedDB save failed',e));
   clearTimeout(window._sp);window._sp=setTimeout(syncPush,1500);
   clearTimeout(window._cp);window._cp=setTimeout(async()=>{if(G.cloud){const ok=await cloudPush();if(!ok)console.warn('AutoTO: cloud backup update failed; local data is still retained.')}},3000);
+  if(window.AutoTOCloudSync)window.AutoTOCloudSync.schedule();
 };
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const mt=r=>r>=1?Math.round(r)+' мес':Math.max(0,Math.round(r*30))+' дн';
