@@ -1041,13 +1041,13 @@ button:focus-visible,a:focus-visible{
 #homeView{
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(245px,290px);
- grid-template-areas:"hero overview" "utility utility" "maintenance maintenance";
+ grid-template-areas:"hero overview" "autostat autostat" "tripstatus tripstatus" "welcome welcome" "maintenance maintenance";
  column-gap:clamp(22px,3vw,38px);
  align-items:start;
 }
 #homeView>.hero{grid-area:hero;min-width:0;margin:0;align-self:stretch}
 #homeView>.overview{grid-area:overview;min-width:0;padding-top:24px}
-#homeView>#auto,#homeView>#trip,#homeView>#wel{grid-area:utility;width:100%;margin:0 0 12px}
+#homeView>#auto{grid-area:autostat;width:100%;margin:0 0 12px}\n#homeView>#trip{grid-area:tripstatus;width:100%;margin:0 0 12px}\n#homeView>#wel{grid-area:welcome;width:100%;margin:0 0 12px}
 #homeView>.maintenance-section{grid-area:maintenance;min-width:0;margin-top:12px;padding-top:27px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
 .overview .stats-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;color:#aeb7c0;font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
 .overview .stats-hint{display:none}
