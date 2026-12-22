@@ -1426,6 +1426,46 @@ applyTheme();
 render();
 
 </script>
-<script src="auth.js?v=1"></script>
+<script>
+/* Safe bridge for the authenticated cloud-garage sync module. */
+window.AutoTOGarage = {
+  getSnapshot() {
+    const copy = JSON.parse(JSON.stringify(G));
+    delete copy.cloud;
+    delete copy.push;
+    delete copy.autoOn;
+    delete copy.autoCar;
+    return copy;
+  },
+  getSummary() {
+    return {
+      cars: G.cars.length,
+      maintenanceItems: G.cars.reduce((n, c) => n + (c.items || []).length, 0),
+      maintenanceRecords: G.cars.reduce((n, c) => n + (c.log || []).length, 0),
+      odometerRecords: G.cars.reduce((n, c) => n + (c.h || []).length, 0),
+      carNames: G.cars.map(c => [c.brand, c.model, c.year].filter(Boolean).join(" ") || c.car || "Автомобиль без названия")
+    };
+  },
+  async createSafetyBackup() {
+    const raw = JSON.stringify(G);
+    const key = "autoto-precloud-backup-" + Date.now();
+    if (!(await idbSet(key, raw))) throw new Error("Не удалось создать локальную резервную копию");
+    const check = await idbGet(key);
+    if (typeof check !== "string" || check !== raw) throw new Error("Не удалось проверить локальную резервную копию");
+    return { key, bytes: new TextEncoder().encode(raw).byteLength };
+  },
+  replaceSnapshot(source) {
+    if (!validBackup(source)) throw new Error("Облачная копия не прошла проверку структуры");
+    const localOnly = { cloud: G.cloud, push: G.push, autoOn: G.autoOn, autoCar: G.autoCar };
+    if (!adopt(source)) throw new Error("Не удалось применить облачную копию");
+    Object.assign(G, localOnly);
+    save();
+    render();
+    showHome();
+    return this.getSummary();
+  }
+};
+</script>
+<script src="auth.js?v=2"></script>
 </body>
 </html>

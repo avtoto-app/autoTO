@@ -9,6 +9,9 @@
   let currentUser = null;
   let busy = false;
   let sessionUnavailable = false;
+  let syncBusy = false;
+  let cloudState = null;
+  let syncMessage = "";
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -116,7 +119,17 @@
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
         <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
-        <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве. Облачная синхронизация пока не включена.</p>
+        <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
+        <div id="autotoGarageSync" style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px" hidden>
+          <h3>Облачный гараж</h3>
+          <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Проверьте, есть ли копия в облаке.</p>
+          <button class="s widebtn" id="autotoGarageCheck" type="button">Проверить облако</button>
+          <div id="autotoGarageActions" style="display:grid;gap:8px;margin-top:8px" hidden>
+            <button class="p widebtn" id="autotoGarageUpload" type="button">Загрузить данные этого устройства</button>
+            <button class="s widebtn" id="autotoGarageRestore" type="button">Восстановить данные из облака</button>
+          </div>
+          <p class="m2" style="margin-top:9px">Синхронизация пока ручная. АвтоТО не объединяет разные версии автоматически и не заменяет данные без подтверждения.</p>
+        </div>
       </div>`;
   }
 
@@ -127,6 +140,18 @@
     const status = section.querySelector("#autotoAuthStatus");
     const login = section.querySelector("#autotoTelegramLogin");
     const logout = section.querySelector("#autotoTelegramLogout");
+    const sync = section.querySelector("#autotoGarageSync");
+    const syncCheck = section.querySelector("#autotoGarageCheck");
+    const syncUpload = section.querySelector("#autotoGarageUpload");
+    const syncRestore = section.querySelector("#autotoGarageRestore");
+
+    if (sync) {
+      sync.hidden = !currentUser;
+      if (syncCheck) syncCheck.disabled = busy || syncBusy;
+      if (syncUpload) syncUpload.disabled = busy || syncBusy || !cloudState;
+      if (syncRestore) syncRestore.disabled = busy || syncBusy || !cloudState || !cloudState.exists;
+      renderSyncPanel();
+    }
 
     if (busy) {
       status.textContent = "Выполняется проверка…";
@@ -205,6 +230,142 @@
       sessionUnavailable = true;
       renderPanel();
       return false;
+    }
+  }
+
+  function renderSyncPanel() {
+    const status = document.getElementById("autotoGarageSyncStatus");
+    const actions = document.getElementById("autotoGarageActions");
+    const upload = document.getElementById("autotoGarageUpload");
+    const restore = document.getElementById("autotoGarageRestore");
+    if (!status || !actions) return;
+    if (syncBusy) {
+      status.textContent = "Проверяем или передаём данные…";
+      actions.hidden = true;
+      return;
+    }
+    if (syncMessage) status.textContent = syncMessage;
+    else if (!cloudState) status.textContent = "Нажмите «Проверить облако», чтобы узнать, есть ли сохранённый гараж.";
+    else if (!cloudState.exists) status.textContent = "В облаке пока нет гаража. Локальные данные не затронуты.";
+    else {
+      const date = cloudState.updated_at ? new Date(cloudState.updated_at.replace(" ", "T") + "Z").toLocaleString("ru-RU") : "дата неизвестна";
+      const p = cloudState.payload || {};
+      const cars = Array.isArray(p.cars) ? p.cars : [];
+      const cloudSummary = {
+        cars: cars.length,
+        maintenanceItems: cars.reduce((n, c) => n + (c.items || []).length, 0),
+        maintenanceRecords: cars.reduce((n, c) => n + (c.log || []).length, 0),
+        odometerRecords: cars.reduce((n, c) => n + (c.h || []).length, 0)
+      };
+      status.textContent = "В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + " · обновлена: " + date + ".";
+    }
+    actions.hidden = !cloudState;
+    if (upload) upload.textContent = cloudState && cloudState.exists
+      ? "Заменить облачную копию данными этого устройства"
+      : "Загрузить данные этого устройства";
+    if (restore) restore.hidden = !(cloudState && cloudState.exists);
+  }
+
+  async function garageRequest(method, body) {
+    const token = await readToken();
+    if (!token) throw new Error("Сессия AutoTO не найдена. Войдите через Telegram.");
+    const response = await fetch(API + "/garage", {
+      method,
+      headers: {
+        Authorization: "Bearer " + token,
+        ...(body ? { "Content-Type": "application/json" } : {})
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 409) {
+        cloudState = null;
+        throw new Error("Облачная версия изменилась на другом устройстве. Сначала снова проверьте облако.");
+      }
+      throw new Error(result.error || ("Ошибка облачного API (HTTP " + response.status + ")"));
+    }
+    return result;
+  }
+
+  async function checkGarageCloud() {
+    if (syncBusy) return;
+    syncBusy = true; syncMessage = ""; renderPanel();
+    try {
+      cloudState = await garageRequest("GET");
+      syncMessage = cloudState.exists
+        ? "Облачная копия найдена. Выберите действие только после сравнения данных."
+        : "Облако пустое. Можно безопасно отправить сюда локальную копию.";
+    } catch (error) {
+      syncMessage = "Не удалось проверить облако: " + (error.message || "ошибка сети");
+      cloudState = null;
+    } finally {
+      syncBusy = false; renderPanel();
+    }
+  }
+
+  function garageCounts(summary) {
+    return summary.cars + " авто, " + summary.maintenanceItems + " расходников, " +
+      summary.maintenanceRecords + " записей обслуживания, " + summary.odometerRecords + " записей пробега" +
+      (summary.carNames && summary.carNames.length ? " (" + summary.carNames.join("; ") + ")" : "");
+  }
+
+  async function uploadLocalGarage() {
+    if (syncBusy || !cloudState) return;
+    const bridge = window.AutoTOGarage;
+    if (!bridge) { alert("Не удалось подключиться к локальному гаражу. Обновите приложение."); return; }
+    const local = bridge.getSnapshot();
+    const summary = bridge.getSummary();
+    const replacing = !!cloudState.exists;
+    const question = "Локально: " + garageCounts(summary) + ".\n\n" +
+      (replacing
+        ? "Облачная копия версии " + cloudState.revision + " будет заменена. Перед отправкой AutoTO создаст и проверит дополнительную резервную копию на этом устройстве. Продолжить?"
+        : "В облако будет отправлена копия этих данных. Перед отправкой AutoTO создаст и проверит дополнительную резервную копию на этом устройстве. Продолжить?");
+    if (!confirm(question)) return;
+    syncBusy = true; syncMessage = ""; renderPanel();
+    try {
+      const backup = await bridge.createSafetyBackup();
+      if (!backup || !backup.key) throw new Error("Локальная резервная копия не подтверждена");
+      const result = await garageRequest("PUT", {
+        expected_revision: cloudState.revision,
+        payload: local
+      });
+      cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
+      syncMessage = "Гараж сохранён в облаке. Локальная копия сохранена и не удалялась.";
+      alert(syncMessage);
+    } catch (error) {
+      syncMessage = "Не удалось загрузить гараж: " + (error.message || "ошибка");
+      alert(syncMessage + "\nЛокальные данные остались на устройстве.");
+      if (/изменилась|версия/i.test(error.message || "")) cloudState = null;
+    } finally {
+      syncBusy = false; renderPanel();
+    }
+  }
+
+  async function restoreCloudGarage() {
+    if (syncBusy || !cloudState || !cloudState.exists || !cloudState.payload) return;
+    const bridge = window.AutoTOGarage;
+    if (!bridge) { alert("Не удалось подключиться к локальному гаражу. Обновите приложение."); return; }
+    const summary = {
+      cars: Array.isArray(cloudState.payload.cars) ? cloudState.payload.cars.length : 0,
+      maintenanceItems: (cloudState.payload.cars || []).reduce((n, c) => n + (c.items || []).length, 0),
+      maintenanceRecords: (cloudState.payload.cars || []).reduce((n, c) => n + (c.log || []).length, 0),
+      odometerRecords: (cloudState.payload.cars || []).reduce((n, c) => n + (c.h || []).length, 0)
+    };
+    if (!confirm("В облаке: " + garageCounts(summary) + ".\n\nТекущие данные на этом устройстве будут заменены облачной копией. Перед заменой AutoTO создаст и проверит дополнительную локальную резервную копию. Продолжить?")) return;
+    syncBusy = true; syncMessage = ""; renderPanel();
+    try {
+      const backup = await bridge.createSafetyBackup();
+      if (!backup || !backup.key) throw new Error("Локальная резервная копия не подтверждена");
+      bridge.replaceSnapshot(cloudState.payload);
+      syncMessage = "Облачная копия восстановлена. Предыдущие локальные данные сохранены в резервной копии на устройстве.";
+      alert(syncMessage);
+    } catch (error) {
+      syncMessage = "Не удалось восстановить облачный гараж: " + (error.message || "ошибка");
+      alert(syncMessage + "\nПредыдущие локальные данные не были намеренно удалены.");
+    } finally {
+      syncBusy = false; renderPanel();
     }
   }
 
@@ -301,6 +462,12 @@
         };
       }
       if (logoutButton) logoutButton.onclick = logout;
+      const syncCheck = document.getElementById("autotoGarageCheck");
+      const syncUpload = document.getElementById("autotoGarageUpload");
+      const syncRestore = document.getElementById("autotoGarageRestore");
+      if (syncCheck) syncCheck.onclick = checkGarageCloud;
+      if (syncUpload) syncUpload.onclick = uploadLocalGarage;
+      if (syncRestore) syncRestore.onclick = restoreCloudGarage;
 
       renderPanel();
     }
