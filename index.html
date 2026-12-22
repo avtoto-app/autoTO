@@ -511,6 +511,7 @@ main{padding-bottom:190px}
       <p class="note"><b>АвтоТО</b> — бесплатный личный журнал обслуживания. Работает без регистрации; данные по умолчанию остаются в вашем браузере.</p>
     </div>
     <div id="v2" hidden>
+      <section class="top"><b>Импорт документа</b><p class="m2">Распознай заказ-наряд, чек или PDF и подготовь записи автоматически.</p><button class="p widebtn" style="margin-top:10px" onclick="receiptChoose()">▧ Сканировать документ с ИИ</button><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" hidden onchange="receiptScan(this)"></section>
       <section class="top"><b>Расходы на обслуживание</b><label>Период<select id="ey" onchange="exp()"></select></label><label>Сортировка<select id="es" onchange="exp()"><option value="d">Сначала новые</option><option value="c">Сначала дорогие</option></select></label><div id="esum" style="margin-top:10px"></div></section>
       <div id="elist"></div>
     </div>
@@ -1032,15 +1033,75 @@ function exp(){
   if(!y&&ys.length>1)h+='<div class="m2" style="margin-top:6px">'+ys.map(a=>a+': '+rub(sum(L.filter(x=>typeof x.date==='string'&&x.date.startsWith(a))))).join('<br>')+'</div>';
   $('#esum').innerHTML=h;
   $('#elist').innerHTML=F.length?F.map(x=>{
-    const linked=S.items.some(e=>e.id==x.iid),name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
+    const linked=x.iid==null||S.items.some(e=>e.id==x.iid),name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
     const km=Number.isFinite(Number(x.km))?fmt(x.km)+' км':'Пробег не указан';
     return `<button class="it" onclick="editLog(${Number(x.id)||0})"><div class="r"><b>${esc(name)}</b><b>${Number(x.cost)>0?rub(Number(x.cost)):'—'}</b></div><div class="m2">${logDateLabel(x)}, ${km}</div>${!linked?'<div class="m2">Расходник удалён — запись сохранена в истории</div>':''}${x.what?`<div class="m2">${esc(x.what)}</div>`:''}</button>`;
   }).join(''):'<p class="note">Пока нет записей. Отметьте замену расходника и укажите стоимость.</p>';
 }
+const RECEIPT_API='https://autoto-receipts.rooslan-st.workers.dev/parse';
+let receiptDraft=null;
+function receiptChoose(){const el=$('#receiptFile');if(el)el.click()}
+async function receiptScan(inp){
+ const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
+ if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){alert('Поддерживаются JPG, PNG, WebP и PDF.');return}
+ if(file.size>10*1024*1024){alert('Файл слишком большой. Максимальный размер — 10 МБ.');return}
+ if(!confirm('Документ будет передан по защищённому соединению серверу АвтоТО и в OpenAI API. АвтоТО не сохраняет оригинал; OpenAI не использует API-данные для обучения по умолчанию, но при стандартных настройках может хранить содержимое в журналах безопасности до 30 дней. Продолжить?'))return;
+ try{
+  sheet('<h3>Распознаём документ</h3><p class="m2">ИИ читает позиции, суммы, дату и пробег. Пожалуйста, не закрывайте приложение…</p>');
+  const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Не удалось прочитать файл'));r.readAsDataURL(file)});
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  const fingerprint=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  S.importedDocs=S.importedDocs||[];
+  if(S.importedDocs.includes(fingerprint)){hide();alert('Этот документ уже импортировали в расходы этого автомобиля.');return}
+  const response=await fetch(RECEIPT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,mimeType:file.type,dataUrl:dataUrl})});
+  const result=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
+  if(!response.ok)throw new Error(result.error||'Не удалось распознать документ');
+  receiptDraft={data:result,fingerprint:fingerprint,filename:file.name};receiptReview();
+ }catch(e){hide();alert('Не удалось распознать документ: '+(e.message||'ошибка сети'))}
+}
+function receiptReview(){
+ const d=receiptDraft&&receiptDraft.data;if(!d)return;
+ const date=d.date&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)?d.date:'';
+ const items=Array.isArray(d.items)?d.items:[];
+ let lines='';
+ items.forEach((x,i)=>{
+  const amount=x.total!=null&&x.total!==''&&Number.isFinite(+x.total)?+x.total:(x.amount!=null&&x.amount!==''&&Number.isFinite(+x.amount)?+x.amount:0);
+  let opts='<option value="">Не связывать с расходником</option>';
+  S.items.forEach(it=>{opts+='<option value="'+it.id+'">'+esc(it.name)+'</option>'});
+  lines+='<div class="top receipt-row" style="margin-top:10px"><label>Позиция<input id="receipt-desc-'+i+'" value="'+esc(x.description||x.name||'Позиция без названия')+'" maxlength="180"></label><label>Сумма, ₽<input id="receipt-cost-'+i+'" type="number" min="0" step="0.01" value="'+(amount||'')+'"></label><label>Связать с расходником<select id="receipt-item-'+i+'">'+opts+'</select></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input id="receipt-service-'+i+'" type="checkbox" style="width:20px;min-height:20px;margin:0" '+(x.is_maintenance?'checked':'')+'> Обновить дату и пробег обслуживания</label>'+(x.product?'<div class="m2">Деталь / материал: '+esc(x.product)+'</div>':'')+'</div>';
+ });
+ if(!items.length)lines='<label>Описание<input id="receipt-desc-0" value="'+esc(d.summary||'Обслуживание автомобиля')+'"></label><label>Сумма, ₽<input id="receipt-cost-0" type="number" min="0" step="0.01" value="'+(Number(d.total)||'')+'"></label>';
+ sheet('<h3>Проверь распознанное</h3><p class="m2">Ничего не сохранится, пока ты не нажмёшь «Добавить в расходы».</p><label>Сервис / продавец<input id="receipt-vendor" value="'+esc(d.vendor||'')+'" maxlength="120"></label><label>Дата документа<input id="receipt-date" type="date" value="'+date+'" max="'+today()+'"></label><label>Пробег, км<input id="receipt-km" type="number" inputmode="numeric" min="0" value="'+(d.odometer_km??'')+'" placeholder="Если не указан — оставьте пустым"></label>'+(d.document_type?'<div class="m2" style="margin-top:10px">Тип документа: '+esc(d.document_type)+'</div>':'')+lines+'<div class="m2" style="margin-top:12px">Итого по документу: <b>'+(d.total!=null&&d.total!==''&&Number.isFinite(+d.total)?rub(+d.total):'не определено')+'</b>. Сверь позиции с оригиналом: распознавание ИИ может ошибаться.</div><div class="bt"><button class="p" onclick="receiptApply()">Добавить в расходы</button><button class="s" onclick="receiptCancel()">Отмена</button></div>');
+ items.forEach((x,i)=>{const sel=$('#receipt-item-'+i);if(!sel)return;const hint=String(x.maintenance_item||'').toLowerCase();const match=S.items.find(it=>hint&&it.name.toLowerCase()===hint);if(match)sel.value=String(match.id)});
+}
+function receiptCancel(){receiptDraft=null;hide()}
+function receiptApply(){
+ if(!receiptDraft)return;
+ const d=receiptDraft.data,items=Array.isArray(d.items)?d.items:[],date=$('#receipt-date').value,kmRaw=$('#receipt-km').value.trim(),km=kmRaw===''?null:Number(kmRaw),vendor=($('#receipt-vendor').value||'').trim();
+ if(!date){alert('Укажи дату документа. Если она не видна, проверь оригинал.');return}
+ if(km!==null&&(!Number.isFinite(km)||km<0)){alert('Проверь пробег.');return}
+ const prepared=[],count=Math.max(items.length,1);
+ for(let i=0;i<count;i++){
+  const desc=$('#receipt-desc-'+i)?.value.trim()||'Обслуживание автомобиля',cost=Math.max(0,Number($('#receipt-cost-'+i)?.value)||0),rawId=$('#receipt-item-'+i)?.value||'',itemId=rawId?Number(rawId):null,update=!!$('#receipt-service-'+i)?.checked;
+  if(update&&(!itemId||km===null)){alert('Чтобы обновить историю обслуживания, выбери расходник и укажи пробег.');return}
+  prepared.push({desc:desc,cost:cost,itemId:itemId,update:update,product:items[i]?.product||''});
+ }
+ if(prepared.every(x=>!x.desc&&!x.cost)){alert('В документе нет данных для сохранения.');return}
+ S.log=S.log||[];
+ prepared.forEach(p=>{
+  const it=p.itemId?S.items.find(x=>x.id==p.itemId):null,name=it?it.name:p.desc;
+  S.lid=(S.lid||0)+1;S.log.push({id:S.lid,iid:it?it.id:null,name:name,date:date,km:km,cost:p.cost,what:[p.product,vendor].filter(Boolean).join(' · '),source:'ai-document'});
+  if(p.update&&it){it.lastDate=date;it.lastKm=km}
+ });
+ S.importedDocs=S.importedDocs||[];S.importedDocs.push(receiptDraft.fingerprint);S.importedDocs=S.importedDocs.slice(-300);
+ receiptDraft=null;save();hide();exp();alert('Готово: позиции добавлены в расходы. История замен обновлена только для отмеченных расходников.');
+}
+
+
 function editLog(id){
   const x=S.log.find(e=>e.id==id);if(!x)return;
-  const item=S.items.find(e=>e.id==x.iid),name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
-  sheet(`<h3>${esc(name)}</h3><div class="m2">${logDateLabel(x)}, ${Number.isFinite(Number(x.km))?fmt(x.km)+' км':'Пробег не указан'}</div>${item?'':'<div class="m2">Расходник удалён. Историческая запись сохранена.</div>'}<label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>${esc(costLabel(name,item?item.gen:''))}, ₽ (запчасти и работа)<input id="lc" type="number" min="0" step="any" inputmode="decimal" value="${Number(x.cost)>0?x.cost:''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)
+  const item=S.items.find(e=>e.id==x.iid),generic=x.iid==null,name=typeof x.name==='string'&&x.name.trim()?x.name:'Расходник без названия';
+  sheet(`<h3>${esc(name)}</h3><div class="m2">${logDateLabel(x)}, ${Number.isFinite(Number(x.km))?fmt(x.km)+' км':'Пробег не указан'}</div>${item||generic?'':'<div class="m2">Расходник удалён. Историческая запись сохранена.</div>'}<label>Что поставили<input id="lw" autocomplete="off" value="${esc(x.what||'')}"></label><label>${esc(costLabel(name,item?item.gen:''))}, ₽ (запчасти и работа)<input id="lc" type="number" min="0" step="any" inputmode="decimal" value="${Number(x.cost)>0?x.cost:''}"></label><div class="bt"><button class="p" onclick="saveLog(${id})">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div><button class="del" onclick="delLog(${id})">Удалить запись</button>`)
 }
 function saveLog(id){
   const x=S.log.find(e=>e.id==id);if(!x)return;
