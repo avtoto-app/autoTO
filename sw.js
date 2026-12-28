@@ -1,4 +1,4 @@
-const C='autoto-v66',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png','icon-512.png','diagnostics.js','images/car-cover.png','images/kia-cerato-2012.png?v=20261228','images/brands/kia.svg?v=20261228-2','images/brands/kia-classic.svg','images/brands/bmw.svg','images/brands/mercedes-benz.svg','images/brands/mazda.svg','images/brands/aston-martin.svg','images/brands/hyundai.svg'];
+const C='autoto-v67',FILES=['./','index.html','cars.js','manifest.webmanifest','icon-192.png?v=20261228-icon1','icon-512.png?v=20261228-icon1','diagnostics.js','images/car-cover.png','images/kia-cerato-2012.png?v=20261228','images/brands/kia.svg?v=20261228-2','images/brands/kia-classic.svg','images/brands/bmw.svg','images/brands/mercedes-benz.svg','images/brands/mazda.svg','images/brands/aston-martin.svg','images/brands/hyundai.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -33,8 +33,8 @@ self.addEventListener('push',e=>{e.waitUntil((async()=>{
   let ev=[];
   try{const d=await db();ev=await new Promise(ok=>{const q=d.transaction('s').objectStore('s').get('ev');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(x){}
   const due=ev.filter(x=>x.at<=Date.now()&&!x.done);
-  if(!due.length)return self.registration.showNotification('АвтоТО',{body:'Загляните в приложение: возможно, пора обновить пробег или проверить расходники.',icon:'icon-192.png',tag:'autoto'});
-  for(const x of due.slice(0,5))await self.registration.showNotification(x.title,{body:x.body,icon:'icon-192.png',tag:x.id});
+  if(!due.length)return self.registration.showNotification('АвтоТО',{body:'Загляните в приложение: возможно, пора обновить пробег или проверить расходники.',icon:'icon-192.png?v=20261228-icon1',tag:'autoto'});
+  for(const x of due.slice(0,5))await self.registration.showNotification(x.title,{body:x.body,icon:'icon-192.png?v=20261228-icon1',tag:x.id});
   due.forEach(x=>x.done=1);
   try{const d=await db();const t=d.transaction('s','readwrite');t.objectStore('s').put(ev,'ev')}catch(x){}
 })())});
