@@ -126,7 +126,11 @@
         <div id="autotoGarageSync" style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px" hidden>
           <h3>Облачная синхронизация</h3>
           <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Автоматическая синхронизация проверяет облачный гараж…</p>
-          <div id="autotoGarageActions" hidden></div>
+          <div id="autotoGarageActions" hidden style="display:grid;gap:8px">
+            <button class="s widebtn" id="autotoGarageCheck" type="button">Проверить версии гаража</button>
+            <button class="p widebtn" id="autotoGarageUpload" type="button">Сохранить гараж с этого устройства в облаке</button>
+            <button class="s widebtn" id="autotoGarageRestore" type="button" hidden>Восстановить гараж из облака</button>
+          </div>
           <p class="m2" style="margin-top:9px">Изменения гаража автоматически синхронизируются между устройствами. Если версии расходятся, AutoTO сохраняет обе копии и сообщает о конфликте.</p>
         </div>
       </div>`;
@@ -247,19 +251,27 @@
       actions.hidden = true;
       return;
     }
-    if (syncMessage) status.textContent = syncMessage;
+    const p = cloudState && cloudState.payload || {};
+    const cars = Array.isArray(p.cars) ? p.cars : [];
+    const cloudSummary = {
+      cars: cars.length,
+      maintenanceItems: cars.reduce((n, c) => n + (c.items || []).length, 0),
+      maintenanceRecords: cars.reduce((n, c) => n + (c.log || []).length, 0),
+      odometerRecords: cars.reduce((n, c) => n + (c.h || []).length, 0)
+    };
+    if (syncMessage && /разные версии|конфликт/i.test(syncMessage)) {
+      const bridge = window.AutoTOGarage;
+      const localSummary = bridge && typeof bridge.getSummary === "function" ? bridge.getSummary() : null;
+      status.textContent = syncMessage + (localSummary
+        ? " На устройстве: " + garageCounts(localSummary) + "."
+        : "") + (cloudState && cloudState.exists
+        ? " В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + "."
+        : " В облаке гараж отсутствует.");
+    } else if (syncMessage) status.textContent = syncMessage;
     else if (!cloudState) status.textContent = "Автоматическая синхронизация ожидает подключения к облаку.";
     else if (!cloudState.exists) status.textContent = "В облаке пока нет гаража. Локальные данные не затронуты.";
     else {
       const date = cloudState.updated_at ? new Date(cloudState.updated_at.replace(" ", "T") + "Z").toLocaleString("ru-RU") : "дата неизвестна";
-      const p = cloudState.payload || {};
-      const cars = Array.isArray(p.cars) ? p.cars : [];
-      const cloudSummary = {
-        cars: cars.length,
-        maintenanceItems: cars.reduce((n, c) => n + (c.items || []).length, 0),
-        maintenanceRecords: cars.reduce((n, c) => n + (c.log || []).length, 0),
-        odometerRecords: cars.reduce((n, c) => n + (c.h || []).length, 0)
-      };
       status.textContent = "В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + " · обновлена: " + date + ".";
     }
     actions.hidden = !cloudState;
