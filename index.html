@@ -2139,6 +2139,9 @@ window.AutoTOGarage = {
     delete copy.autoCar;
     return copy;
   },
+  getLastModified() {
+    return Number(G && G._savedAt) || null;
+  },
   getSummary() {
     return {
       cars: G.cars.length,
@@ -2168,6 +2171,6 @@ window.AutoTOGarage = {
   }
 };
 </script>
-<script src="auth.js?v=20261228-conflict1"></script>
+<script src="auth.js?v=20261228-garage-time1"></script>
 </body>
 </html>
