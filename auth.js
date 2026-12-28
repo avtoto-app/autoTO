@@ -144,7 +144,7 @@
         <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
         <details id="autotoGarageSync" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px" hidden>
           <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600;padding:5px 0">
-            <span>Облачная синхронизация</span><span aria-hidden="true" style="color:var(--mut)">⌄</span>
+            <span>Облачная синхронизация</span>
           </summary>
           <div style="padding-top:10px">
             <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Автоматическая синхронизация проверяет облачный гараж…</p>
