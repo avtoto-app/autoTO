@@ -2133,7 +2133,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!updateReloaded){sessionStorage.setItem('autoto-sw-reloaded','1');location.reload()}
   });
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  navigator.serviceWorker.register('sw.js?v=20261228-2',{updateViaCache:'none'}).then(reg=>{
     reg.update().catch(()=>{});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
   }).catch(()=>{});
