@@ -241,6 +241,10 @@
 
       currentUser = result.user;
       await saveAccount(currentUser, token);
+      if (await storedGet(LOCAL_OWNER_KEY) == null) {
+        const localSummary = window.AutoTOGarage && window.AutoTOGarage.getSummary ? window.AutoTOGarage.getSummary() : null;
+        if (localSummary && localSummary.cars > 0) await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
+      }
       sessionUnavailable = false;
       renderPanel();
       // On every verified login, reconcile only unambiguous first-device cases.
@@ -378,6 +382,12 @@
     if (!currentUser || syncBusy || applyingCloudSnapshot || !navigator.onLine) return;
     const bridge = window.AutoTOGarage;
     if (!bridge || typeof bridge.getSnapshot !== "function" || typeof bridge.createSafetyBackup !== "function") return;
+    const localOwner = await storedGet(LOCAL_OWNER_KEY);
+    if (localOwner && String(localOwner) !== String(currentUser.id)) {
+      syncMessage = "Автосинхронизация приостановлена: локальный гараж принадлежит другой учётной записи.";
+      renderPanel();
+      return;
+    }
     syncBusy = true;
     try {
       const baseline = await readBaseline();
