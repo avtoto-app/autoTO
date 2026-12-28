@@ -140,16 +140,20 @@
         <button class="s widebtn" id="autotoTelegramAdd" type="button" hidden>Добавить аккаунт</button>
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
         <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
-        <div id="autotoGarageSync" style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px" hidden>
-          <h3>Облачная синхронизация</h3>
-          <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Автоматическая синхронизация проверяет облачный гараж…</p>
-          <div id="autotoGarageActions" hidden style="display:grid;gap:8px">
-            <button class="s widebtn" id="autotoGarageCheck" type="button">Проверить версии гаража</button>
-            <button class="p widebtn" id="autotoGarageUpload" type="button">Сохранить гараж с этого устройства в облаке</button>
-            <button class="s widebtn" id="autotoGarageRestore" type="button" hidden>Восстановить гараж из облака</button>
+        <details id="autotoGarageSync" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px" hidden>
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600;padding:5px 0">
+            <span>Облачная синхронизация</span><span aria-hidden="true" style="color:var(--mut)">⌄</span>
+          </summary>
+          <div style="padding-top:10px">
+            <p class="m2" id="autotoGarageSyncStatus" aria-live="polite">Автоматическая синхронизация проверяет облачный гараж…</p>
+            <div id="autotoGarageActions" hidden style="display:grid;gap:8px">
+              <button class="s widebtn" id="autotoGarageCheck" type="button">Проверить версии гаража</button>
+              <button class="p widebtn" id="autotoGarageUpload" type="button">Сохранить гараж с этого устройства в облаке</button>
+              <button class="s widebtn" id="autotoGarageRestore" type="button" hidden>Восстановить гараж из облака</button>
+            </div>
+            <p class="m2" style="margin-top:9px">Изменения гаража автоматически синхронизируются между устройствами. Если версии расходятся, AutoTO сохраняет обе копии и сообщает о конфликте.</p>
           </div>
-          <p class="m2" style="margin-top:9px">Изменения гаража автоматически синхронизируются между устройствами. Если версии расходятся, AutoTO сохраняет обе копии и сообщает о конфликте.</p>
-        </div>
+        </details>
       </div>`;
   }
 
