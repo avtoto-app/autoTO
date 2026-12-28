@@ -1540,7 +1540,7 @@ function preloadCarAssets(){
   urls.add(carImageFor(S).src);
   urls.forEach(src=>{const img=new Image();img.decoding='async';img.src=src;});
   const localLogos={Kia:'kia.svg',Mazda:'mazda.svg','Aston Martin':'aston-martin.svg',BMW:'bmw.svg','Mercedes-Benz':'mercedes-benz.svg',Hyundai:'hyundai.svg'};
-  G.cars.forEach(c=>{const file=localLogos[c.brand];if(file){const img=new Image();img.decoding='async';img.src='images/brands/'+file;}});
+  G.cars.forEach(c=>{const file=c.brand==='Kia'?(Number(c.year)>0&&Number(c.year)<2021?'kia-classic.svg':'kia.svg'):localLogos[c.brand];if(file){const img=new Image();img.decoding='async';img.src='images/brands/'+file;}});
 }
 function render(){
   $('#gs').innerHTML=G.cars.map(c=>`<option value="${c.id}"${c.id==S.id?' selected':''}>${esc(c.car||'Новая машина')}</option>`).join('')+'<option value="new">+ Добавить машину</option>';
