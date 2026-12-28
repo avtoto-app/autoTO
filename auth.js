@@ -137,6 +137,7 @@
         <div id="autotoAccountList" aria-label="Подключённые аккаунты"></div>
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
         <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
+        <button class="s widebtn" id="autotoTelegramAdd" type="button" hidden>Добавить аккаунт</button>
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
         <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
         <div id="autotoGarageSync" style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px" hidden>
@@ -159,6 +160,7 @@
     const status = section.querySelector("#autotoAuthStatus");
     const login = section.querySelector("#autotoTelegramLogin");
     const logout = section.querySelector("#autotoTelegramLogout");
+    const addAccount = section.querySelector("#autotoTelegramAdd");
     const sync = section.querySelector("#autotoGarageSync");
     const syncCheck = section.querySelector("#autotoGarageCheck");
     const syncUpload = section.querySelector("#autotoGarageUpload");
@@ -187,10 +189,12 @@
         (currentUser.username ? "@" + currentUser.username : "Пользователь Telegram");
       status.textContent = "Вы вошли: " + name;
       login.hidden = true;
+      if (addAccount) addAccount.hidden = false;
       logout.hidden = false;
     } else if (sessionUnavailable) {
       status.textContent = "Не удалось проверить аккаунт из-за ошибки сети. Сохранённая сессия не удалена. Повторите проверку позже.";
       login.hidden = false;
+      if (addAccount) addAccount.hidden = true;
       logout.hidden = true;
     } else {
       status.textContent = "Вы не вошли в аккаунт AutoTO.";
@@ -646,6 +650,7 @@
     } finally {
       busy = false;
       renderPanel();
+      renderAccountList();
     }
   }
 
@@ -676,6 +681,10 @@
           if (!busy) location.href = API + "/auth/telegram";
         };
       }
+      const addAccount = document.getElementById("autotoTelegramAdd");
+      if (addAccount) addAccount.onclick = () => {
+        if (!busy) location.href = API + "/auth/telegram";
+      };
       if (logoutButton) logoutButton.onclick = logout;
       const syncCheck = document.getElementById("autotoGarageCheck");
       const syncUpload = document.getElementById("autotoGarageUpload");
