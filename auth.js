@@ -6,6 +6,8 @@
   const STORE_NAME = "s";
   const TOKEN_KEY = "autoto-auth-token-v1";
   const BASELINE_KEY = "autoto-cloud-baseline-v1";
+  const ACCOUNTS_KEY = "autoto-accounts-v1";
+  const LOCAL_OWNER_KEY = "autoto-local-garage-owner-v1";
 
   let currentUser = null;
   let busy = false;
@@ -97,6 +99,20 @@
     });
   }
 
+  async function storedGet(key) {
+    const db = await openDb();
+    return new Promise((resolve,reject) => { const tx=db.transaction(STORE_NAME,"readonly"); const req=tx.objectStore(STORE_NAME).get(key); req.onsuccess=()=>resolve(req.result==null?null:req.result); tx.oncomplete=()=>db.close(); tx.onerror=()=>{db.close();reject(tx.error)}; tx.onabort=()=>{db.close();reject(tx.error)}; });
+  }
+  async function storedPut(key,value) {
+    const db=await openDb();
+    return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,"readwrite");tx.objectStore(STORE_NAME).put(value,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error)}});
+  }
+  async function getAccounts(){const v=await storedGet(ACCOUNTS_KEY);return Array.isArray(v)?v.filter(x=>x&&x.id&&x.token):[]}
+  async function saveAccount(user,token){if(!user||user.id==null||!token)return;const xs=await getAccounts(),id=String(user.id),entry={id,token,display_name:user.display_name||"",username:user.username||""},i=xs.findIndex(x=>String(x.id)===id);if(i<0)xs.push(entry);else xs[i]=entry;await storedPut(ACCOUNTS_KEY,xs)}
+  function htmlSafe(v){return String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+  async function renderAccountList(){const el=document.getElementById("autotoAccountList");if(!el)return;const xs=await getAccounts();el.innerHTML=xs.length?xs.map(x=>{const active=currentUser&&String(currentUser.id)===String(x.id),name=x.display_name||(x.username?"@"+x.username:"Аккаунт Telegram");return '<button type="button" class="s widebtn" data-account-id="' + htmlSafe(x.id) + '" ' + (active?'disabled aria-current="true"':'') + ' style="display:flex;justify-content:space-between;margin:7px 0"><span>'+htmlSafe(name)+'</span><span>'+(active?"Выбран":"Выбрать")+'</span></button>'}).join(""):'<p class="m2">Пока нет подключённых аккаунтов.</p>';el.querySelectorAll("[data-account-id]").forEach(b=>b.onclick=()=>switchAccount(b.dataset.accountId))}
+  async function switchAccount(id){if(busy||syncBusy)return;const xs=await getAccounts(),x=xs.find(v=>String(v.id)===String(id));if(!x||currentUser&&String(currentUser.id)===String(id))return;busy=true;cloudState=null;syncMessage="";try{await writeToken(x.token);currentUser=null;await refreshSession()}catch(e){alert("Не удалось переключить аккаунт: "+(e.message||"ошибка"))}finally{busy=false;renderPanel();renderAccountList()}}
+
   async function deleteToken() {
     const db = await openDb();
     return new Promise((resolve, reject) => {
@@ -118,6 +134,7 @@
   function panelMarkup() {
     return `
       <div id="autotoAccountSection">
+        <div id="autotoAccountList" aria-label="Подключённые аккаунты"></div>
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
         <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
@@ -223,6 +240,7 @@
       }
 
       currentUser = result.user;
+      await saveAccount(currentUser, token);
       sessionUnavailable = false;
       renderPanel();
       // On every verified login, reconcile only unambiguous first-device cases.
@@ -329,7 +347,7 @@
     const db = await openDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).get(BASELINE_KEY);
+      const req = tx.objectStore(STORE_NAME).get(BASELINE_KEY + ":" + String(currentUser && currentUser.id || "legacy"));
       req.onsuccess = () => resolve(req.result || null);
       tx.oncomplete = () => db.close();
       tx.onerror = () => { db.close(); reject(tx.error); };
@@ -340,7 +358,7 @@
     const db = await openDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put({ payload: payload == null ? null : JSON.parse(JSON.stringify(payload)), revision: Number(revision) || 0 }, BASELINE_KEY);
+      tx.objectStore(STORE_NAME).put({ payload: payload == null ? null : JSON.parse(JSON.stringify(payload)), revision: Number(revision) || 0 }, BASELINE_KEY + ":" + String(currentUser && currentUser.id || "legacy"));
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error); };
       tx.onabort = () => { db.close(); reject(tx.error); };
@@ -426,12 +444,18 @@
       const localHasCars = summary.cars > 0;
       const cloudHasCars = !!(cloud.exists && cloud.payload &&
         Array.isArray(cloud.payload.cars) && cloud.payload.cars.length > 0);
+      const localOwner = await storedGet(LOCAL_OWNER_KEY);
+      if (localHasCars && localOwner && String(localOwner) !== String(currentUser.id)) {
+        syncMessage = "Выбран другой аккаунт. Локальный гараж связан с другой учётной записью; автоматическая отправка и замена отключены. Сравните версии и выберите действие вручную.";
+        return;
+      }
 
       if (!localHasCars && cloudHasCars) {
         const backup = await bridge.createSafetyBackup();
         if (!backup || !backup.key) throw new Error("Не удалось подтвердить резервную копию устройства");
         await applyCloudSnapshot(bridge, cloud.payload);
         await writeBaseline(bridge.getSnapshot(), cloud.revision);
+        await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
         syncMessage = "Гараж автоматически восстановлен из облака. Предыдущая локальная копия сохранена.";
       } else if (localHasCars && !cloudHasCars) {
         const backup = await bridge.createSafetyBackup();
@@ -442,6 +466,7 @@
         });
         cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
         await writeBaseline(local, result.revision);
+        await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
         syncMessage = "Локальный гараж автоматически сохранён в облаке. Локальные данные не удалялись.";
       } else if (!localHasCars && !cloudHasCars) {
         await writeBaseline(local, cloud.revision || 0);
@@ -506,6 +531,7 @@
       });
       cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
       await writeBaseline(local, result.revision);
+      await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
       syncMessage = "Гараж сохранён в облаке. Локальная копия сохранена и не удалялась.";
       alert(syncMessage);
     } catch (error) {
@@ -534,6 +560,7 @@
       if (!backup || !backup.key) throw new Error("Локальная резервная копия не подтверждена");
       await applyCloudSnapshot(bridge, cloudState.payload);
       await writeBaseline(bridge.getSnapshot(), cloudState.revision);
+      await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
       syncMessage = "Облачная копия восстановлена. Предыдущие локальные данные сохранены в резервной копии на устройстве.";
       alert(syncMessage);
     } catch (error) {
@@ -598,8 +625,11 @@
         }
       }
       await deleteToken();
+      const remaining = (await getAccounts()).filter(x => String(x.id) !== String(currentUser && currentUser.id));
+      await storedPut(ACCOUNTS_KEY, remaining);
       currentUser = null;
       sessionUnavailable = false;
+      if (remaining.length) { await writeToken(remaining[0].token); await refreshSession(); }
     } catch (error) {
       console.error("AutoTO logout failed:", error);
       alert("Не удалось завершить выход: " + (error.message || "ошибка"));
@@ -645,6 +675,7 @@
       if (syncRestore) syncRestore.onclick = restoreCloudGarage;
 
       renderPanel();
+      renderAccountList();
     }
 
     wrappedSettingsSheet.__autotoAuthWrapped = true;
