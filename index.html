@@ -1059,6 +1059,7 @@ button:focus-visible,a:focus-visible{
 .maintenance-section #v1>.note{grid-column:1/-1}
 .maintenance-section #v1>.top{margin:10px 0 0;padding:16px;border-radius:14px;background:#171c21;border-color:#30383f}
 .maintenance-section #v1>.backup-section{grid-column:1/-1}
+.maintenance-section #v1>.reminder-section{grid-column:1/-1}
 .maintenance-section #v1>.top b{font-size:13px}
 .maintenance-section #v1>.top .m2{line-height:1.45}
 .maintenance-section #v1>.note{margin:8px 2px 0}
@@ -1206,7 +1207,7 @@ button:focus-visible,a:focus-visible{
       <div id="al"></div>
       <div id="list"></div>
       <button class="s widebtn" style="margin-top:10px" onclick="addSheet()">＋ Добавить расходник</button>
-      <section class="top" style="margin-top:20px"><b>Напоминания</b><p class="m2">Добавьте события в календарь телефона: напоминания о сроках замены и обновлении пробега.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления</button></section>
+      <section class="top reminder-section" style="margin-top:20px"><b>Напоминания</b><p class="m2">Добавьте события в календарь телефона: напоминания о сроках замены и обновлении пробега.</p><label>Про пробег напоминать<select id="rem" onchange="G.rem=+this.value;save();render()"><option value="7">раз в неделю</option><option value="14">раз в 2 недели</option><option value="30">раз в месяц</option></select></label><button class="p" style="margin-top:12px" onclick="addCal()">Добавить в Календарь</button><button class="s" id="pn" style="margin-top:8px;width:100%;display:none" onclick="enablePush()">Включить push-уведомления</button></section>
       <section class="top backup-section"><b>Резервная копия</b><p class="m2">Записи хранятся в браузере. Сохраните файл или включите зашифрованную облачную копию.</p><button class="p" id="cld" onclick="cloudOn()">Включить облачную копию</button><div class="backup-file-actions" style="display:flex;gap:8px;margin-top:8px;min-width:0;flex-wrap:wrap"><button class="s" style="flex:1 1 130px;min-width:0" onclick="fileSave()">Сохранить в файл</button><button class="s" style="flex:1 1 130px;min-width:0" onclick="$('#fi').click()">Загрузить из файла</button></div><button class="s widebtn" style="margin-top:8px" onclick="restoreSheet()">Восстановить по коду</button><input type="file" id="fi" accept=".json,application/json" hidden onchange="fileLoad(this)"></section>
       <p class="note">Интервалы ориентировочные. Сверьте их с сервисной книжкой автомобиля и рекомендациями производителя.</p>
       <p class="note"><b>АвтоТО</b> — бесплатный личный журнал обслуживания. Работает без регистрации; данные по умолчанию остаются в вашем браузере.</p>
