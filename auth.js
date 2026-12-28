@@ -111,7 +111,7 @@
   async function saveAccount(user,token){if(!user||user.id==null||!token)return;const xs=await getAccounts(),id=String(user.id),entry={id,token,display_name:user.display_name||"",username:user.username||""},i=xs.findIndex(x=>String(x.id)===id);if(i<0)xs.push(entry);else xs[i]=entry;await storedPut(ACCOUNTS_KEY,xs)}
   function htmlSafe(v){return String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
   async function renderAccountList(){const el=document.getElementById("autotoAccountList");if(!el)return;const xs=await getAccounts();el.innerHTML=xs.length?xs.map(x=>{const active=currentUser&&String(currentUser.id)===String(x.id),name=x.display_name||(x.username?"@"+x.username:"Аккаунт Telegram");return '<button type="button" class="s widebtn" data-account-id="' + htmlSafe(x.id) + '" ' + (active?'disabled aria-current="true"':'') + ' style="display:flex;justify-content:space-between;margin:7px 0"><span>'+htmlSafe(name)+'</span><span>'+(active?"Выбран":"Выбрать")+'</span></button>'}).join(""):'<p class="m2">Пока нет подключённых аккаунтов.</p>';el.querySelectorAll("[data-account-id]").forEach(b=>b.onclick=()=>switchAccount(b.dataset.accountId))}
-  async function switchAccount(id){if(busy||syncBusy)return;const xs=await getAccounts(),x=xs.find(v=>String(v.id)===String(id));if(!x||currentUser&&String(currentUser.id)===String(id))return;busy=true;cloudState=null;syncMessage="";try{await writeToken(x.token);currentUser=null;await refreshSession()}catch(e){alert("Не удалось переключить аккаунт: "+(e.message||"ошибка"))}finally{busy=false;renderPanel();renderAccountList()}}
+  async function switchAccount(id){if(busy||syncBusy)return;const xs=await getAccounts(),x=xs.find(v=>String(v.id)===String(id));if(!x||currentUser&&String(currentUser.id)===String(id))return;const bridge=window.AutoTOGarage;const summary=bridge&&bridge.getSummary?bridge.getSummary():null;if(currentUser&&summary&&summary.cars>0&&await storedGet(LOCAL_OWNER_KEY)==null)await storedPut(LOCAL_OWNER_KEY,String(currentUser.id));busy=true;cloudState=null;syncMessage="";try{await writeToken(x.token);currentUser=null;await refreshSession()}catch(e){alert("Не удалось переключить аккаунт: "+(e.message||"ошибка"))}finally{busy=false;renderPanel();renderAccountList()}}
 
   async function deleteToken() {
     const db = await openDb();
@@ -411,6 +411,7 @@
         const result = await garageRequest("PUT", { expected_revision: Number(cloud.revision) || 0, payload: local });
         cloudState = { exists: true, revision: result.revision, updated_at: result.updated_at, payload: local };
         await writeBaseline(local, result.revision);
+        await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
         syncMessage = "Изменения автоматически сохранены в облаке.";
         return;
       }
@@ -682,8 +683,14 @@
         };
       }
       const addAccount = document.getElementById("autotoTelegramAdd");
-      if (addAccount) addAccount.onclick = () => {
-        if (!busy) location.href = API + "/auth/telegram";
+      if (addAccount) addAccount.onclick = async () => {
+        if (busy) return;
+        const bridge = window.AutoTOGarage;
+        const summary = bridge && bridge.getSummary ? bridge.getSummary() : null;
+        if (currentUser && summary && summary.cars > 0 && await storedGet(LOCAL_OWNER_KEY) == null) {
+          await storedPut(LOCAL_OWNER_KEY, String(currentUser.id));
+        }
+        location.href = API + "/auth/telegram";
       };
       if (logoutButton) logoutButton.onclick = logout;
       const syncCheck = document.getElementById("autotoGarageCheck");
