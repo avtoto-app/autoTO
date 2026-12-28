@@ -136,9 +136,11 @@
       <div id="autotoAccountSection">
         <div id="autotoAccountList" aria-label="Подключённые аккаунты"></div>
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
-        <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
-        <button class="s widebtn" id="autotoTelegramAdd" type="button" hidden>Добавить аккаунт</button>
-        <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
+        <div id="autotoAccountActions" style="display:grid;gap:10px;margin-top:10px">
+          <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
+          <button class="s widebtn" id="autotoTelegramAdd" type="button" hidden>Добавить аккаунт</button>
+          <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
+        </div>
         <p class="m2" style="margin-top:9px">Вход не изменяет данные автомобиля на этом устройстве.</p>
         <details id="autotoGarageSync" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px" hidden>
           <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600;padding:5px 0">
