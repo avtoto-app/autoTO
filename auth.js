@@ -259,20 +259,28 @@
       maintenanceRecords: cars.reduce((n, c) => n + (c.log || []).length, 0),
       odometerRecords: cars.reduce((n, c) => n + (c.h || []).length, 0)
     };
+    const bridge = window.AutoTOGarage;
+    const localSummary = bridge && typeof bridge.getSummary === "function" ? bridge.getSummary() : null;
+    const localTimestamp = bridge && typeof bridge.getLastModified === "function" ? bridge.getLastModified() : null;
+    const localDate = localTimestamp ? new Date(localTimestamp).toLocaleString("ru-RU") : "дата пока не отслеживалась";
+    const cloudDate = cloudState && cloudState.updated_at
+      ? new Date(String(cloudState.updated_at).replace(" ", "T") + "Z").toLocaleString("ru-RU")
+      : "дата неизвестна";
     if (syncMessage && /разные версии|конфликт/i.test(syncMessage)) {
-      const bridge = window.AutoTOGarage;
-      const localSummary = bridge && typeof bridge.getSummary === "function" ? bridge.getSummary() : null;
       status.textContent = syncMessage + (localSummary
-        ? " На устройстве: " + garageCounts(localSummary) + "."
+        ? " На устройстве: " + garageCounts(localSummary) + " · последняя редакция: " + localDate + "."
         : "") + (cloudState && cloudState.exists
-        ? " В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + "."
+        ? " В облаке: " + garageCounts(cloudSummary) + " · последняя редакция: " + cloudDate + " · версия " + cloudState.revision + "."
         : " В облаке гараж отсутствует.");
-    } else if (syncMessage) status.textContent = syncMessage;
-    else if (!cloudState) status.textContent = "Автоматическая синхронизация ожидает подключения к облаку.";
-    else if (!cloudState.exists) status.textContent = "В облаке пока нет гаража. Локальные данные не затронуты.";
-    else {
-      const date = cloudState.updated_at ? new Date(cloudState.updated_at.replace(" ", "T") + "Z").toLocaleString("ru-RU") : "дата неизвестна";
-      status.textContent = "В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + " · обновлена: " + date + ".";
+    } else if (syncMessage) {
+      status.textContent = syncMessage + (localSummary ? " На устройстве: последняя редакция " + localDate + "." : "");
+    } else if (!cloudState) status.textContent = "Автоматическая синхронизация ожидает подключения к облаку.";
+    else if (!cloudState.exists) {
+      status.textContent = "На устройстве: " + (localSummary ? garageCounts(localSummary) + " · последняя редакция: " + localDate : "гараж не найден") +
+        ". В облаке гаража пока нет. Локальные данные не затронуты.";
+    } else {
+      status.textContent = "На устройстве: " + (localSummary ? garageCounts(localSummary) + " · последняя редакция: " + localDate : "данные недоступны") +
+        ". В облаке: " + garageCounts(cloudSummary) + " · версия " + cloudState.revision + " · последняя редакция: " + cloudDate + ".";
     }
     actions.hidden = !cloudState;
     if (upload) upload.textContent = cloudState && cloudState.exists
