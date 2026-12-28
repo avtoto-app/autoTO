@@ -117,8 +117,7 @@
 
   function panelMarkup() {
     return `
-      <div class="settings-section" id="autotoAccountSection">
-        <h3>Аккаунт AutoTO</h3>
+      <div id="autotoAccountSection">
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
         <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
         <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
