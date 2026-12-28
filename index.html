@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="autoto-home-icon-v2.png">
 <link rel="preload" as="image" href="images/car-cover.png">
-<link rel="preload" as="image" href="images/kia-cerato-2012.png">
+<link rel="preload" as="image" href="images/kia-cerato-2012.png?v=20261228">
 <title>АвтоТО</title>
 <meta name="description" content="Бесплатный личный журнал обслуживания автомобиля: учёт замены расходников по пробегу и срокам.">
 <style>
@@ -1183,7 +1183,7 @@ button:focus-visible,a:focus-visible{
         if(carEl)carEl.textContent=model||'ВЫБЕРИТЕ МОДЕЛЬ';
         if(imageEl){
           const isCerato=brand.toLowerCase()==='kia'&&model.toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(car.year)>=2008&&Number(car.year)<=2013;
-          imageEl.src=isCerato?'images/kia-cerato-2012.png':'images/car-cover.png';
+          imageEl.src=isCerato?'images/kia-cerato-2012.png?v=20261228':'images/car-cover.png';
           imageEl.alt=isCerato?'Kia Cerato II 2012':'Автомобиль, полностью накрытый чёрным сатином';
         }
         if(kmEl)kmEl.innerHTML=(car.km==null?'— — —':Math.round(Number(car.km)).toLocaleString('ru-RU'))+' <small>км</small>';
@@ -1543,7 +1543,7 @@ function renderBrandLogo(brand){
 }
 function carImageFor(c){
   const kiaCeratoII=String(c.brand||'').toLowerCase()==='kia'&&String(c.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(c.year)>=2008&&Number(c.year)<=2013;
-  return kiaCeratoII?{src:'images/kia-cerato-2012.png',alt:'Kia Cerato II 2012',real:true}:{src:'images/car-cover.png',alt:'Автомобиль, полностью накрытый чёрным сатином',real:false};
+  return kiaCeratoII?{src:'images/kia-cerato-2012.png?v=20261228',alt:'Kia Cerato II 2012',real:true}:{src:'images/car-cover.png',alt:'Автомобиль, полностью накрытый чёрным сатином',real:false};
 }
 function preloadCarAssets(){
   const urls=new Set(G.cars.map(c=>carImageFor(c).src));
