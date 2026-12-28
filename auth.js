@@ -136,7 +136,7 @@
       <div id="autotoAccountSection">
         <div id="autotoAccountList" aria-label="Подключённые аккаунты"></div>
         <p class="m2" id="autotoAuthStatus" aria-live="polite">Проверяем состояние аккаунта…</p>
-        <div id="autotoAccountActions" style="display:grid;gap:10px;margin-top:10px">
+        <div id="autotoAccountActions" style="display:grid;row-gap:22px!important;margin-top:14px">
           <button class="p widebtn" id="autotoTelegramLogin" type="button">Войти через Telegram</button>
           <button class="s widebtn" id="autotoTelegramAdd" type="button" hidden>Добавить аккаунт</button>
           <button class="s widebtn" id="autotoTelegramLogout" type="button" hidden>Выйти из аккаунта</button>
