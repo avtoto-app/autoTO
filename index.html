@@ -1527,7 +1527,7 @@ function renderBrandLogo(brand,year){
   const img=document.createElement('img');
   img.alt=brand+' — логотип';
   img.dataset.brand=brand;
-  img.src=brand==='Kia'?(Number(year)>0&&Number(year)<2021?'images/brands/kia-classic.svg':'images/brands/kia.svg'):(['Mazda','Aston Martin','BMW','Mercedes-Benz','Hyundai'].includes(brand)?'images/brands/'+({'Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg','Hyundai':'hyundai.svg'}[brand]):(BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png')));
+  img.src=brand==='Kia'?(Number(year)>0&&Number(year)<2021?'images/brands/kia-classic.svg':'images/brands/kia.svg?v=20261228-2'):(['Mazda','Aston Martin','BMW','Mercedes-Benz','Hyundai'].includes(brand)?'images/brands/'+({'Mazda':'mazda.svg','Aston Martin':'aston-martin.svg','BMW':'bmw.svg','Mercedes-Benz':'mercedes-benz.svg','Hyundai':'hyundai.svg'}[brand]):(BRAND_LOGO_URLS[brand]||('https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@v2.8.0/logos/optimized/'+slug+'.png')));
   img.addEventListener('error',()=>{el.textContent=brand},{once:true});
   el.appendChild(img);
 }
