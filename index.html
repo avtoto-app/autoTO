@@ -1620,7 +1620,7 @@ function settingsSheet(){
 <details class="settings-accordion"><summary><span class="settings-icon">◈</span><span class="settings-heading"><strong>Аккаунт и данные</strong><small>Профиль, устройства и облачное хранение</small></span></summary><div class="settings-content"><details class="settings-accordion settings-nested"><summary><span class="settings-icon">◎</span><span class="settings-heading"><strong>Аккаунт AutoTO</strong><small>Подключение и управление аккаунтами</small></span></summary><div class="settings-content"><div class="settings-placeholder"><span>Аккаунт и синхронизация</span><small>Подключение и управление аккаунтами</small></div></div></details></div></details>
 <details class="settings-accordion"><summary><span class="settings-icon">✧</span><span class="settings-heading"><strong>Внешний вид</strong><small>Темы оформления и акцентный цвет</small></span></summary><div class="settings-content"><div class="settings-theme-grid">${choices}</div><label class="color-label" for="customAccent">Акцентный цвет</label><div class="color-picker-row"><input id="customAccent" type="color" value="${accent}" oninput="customThemeColor(this.value)"><span id="customAccentValue">${accent.toUpperCase()}</span><button class="s" onclick="resetThemeColor()">Сбросить</button></div><p class="m2">Цвет применяется к кнопкам и активным элементам. Выбор сохраняется на этом устройстве.</p></div></details>
 <details class="settings-accordion"><summary><span class="settings-icon">⌘</span><span class="settings-heading"><strong>Функции приложения</strong><small>Дополнительные возможности AutoTO</small></span></summary><div class="settings-content"><div class="settings-placeholder"><span>Уведомления</span><small>Настроим следующим этапом</small></div></div></details>
-<details class="settings-accordion"><summary><span class="settings-icon">ⓘ</span><span class="settings-heading"><strong>Информация</strong><small>Версия приложения и технические сведения</small></span></summary><div class="settings-content"><div class="settings-info-list"><div class="settings-info-row"><span>Приложение</span><strong>AutoTO 1.0.0</strong></div><div class="settings-info-row"><span>Версия PWA-кэша</span><strong>autoto-v71</strong></div><p class="m2">Версия PWA-кэша используется для обновления файлов приложения и может меняться независимо от версии AutoTO.</p></div></div></details>`);
+<details class="settings-accordion"><summary><span class="settings-icon">ⓘ</span><span class="settings-heading"><strong>Информация</strong><small>Версия приложения и технические сведения</small></span></summary><div class="settings-content"><div class="settings-info-list"><div class="settings-info-row"><span>Приложение</span><strong>AutoTO 1.0.1</strong></div><div class="settings-info-row"><span>Версия PWA-кэша</span><strong>autoto-v72</strong></div><p class="m2">Версия PWA-кэша используется для обновления файлов приложения и может меняться независимо от версии AutoTO.</p></div></div></details>`);
 }
 function chooseTheme(id){if(!THEME_PRESETS[id])return;saveTheme(id,"");settingsSheet()}
 function customThemeColor(value){let saved={};try{saved=JSON.parse(localStorage.getItem("autoto-theme")||"{}")||{}}catch(e){}saveTheme(saved.preset||"midnight",value);const out=$("#customAccentValue");if(out)out.textContent=value.toUpperCase()}
@@ -2055,7 +2055,13 @@ async function autoToggle(){
 }
 function carSheet(){
   loadCars(()=>{});
-  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013?'':''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+  sheet(`<h3>Ваша машина</h3><label>Марка<input id="cb" autocomplete="off" autocapitalize="off" value="${esc(S.brand||'')}" placeholder="нажмите и выберите из списка" onfocus="this.select();dd('b',1)" oninput="dd('b')"></label><div id="db" class="dd"></div><label>Модель<input id="cm" autocomplete="off" value="${esc(S.model||'')}" placeholder="выберите из списка или впишите" onfocus="this.select();dd('m',1)" oninput="dd('m')"></label><div id="dm" class="dd"></div><label>Год выпуска<select id="cy" onfocus="cl()"><option value="">Выберите год</option>${Array.from({length:new Date().getFullYear()+2-1970},(_,i)=>new Date().getFullYear()+1-i).map(y=>`<option${y==S.year?' selected':''}>${y}</option>`).join('')}</select></label><label>Объём двигателя, л<select id="ce" onfocus="cl()"><option value="">Выберите</option>${Array.from({length:55},(_,i)=>(0.6+i*0.1).toFixed(1)).map(v=>`<option${v==S.eng?' selected':''}>${v}</option>`).join('')}</select></label><label>VIN (необязательно)<input id="cv" type="text" value="${esc(S.vin||'')}" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="17 символов" oninput="this.value=this.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'').slice(0,17)"></label><div class="m2">17 символов. Буквы I, O и Q не используются.</div><button type="button" class="s widebtn" style="margin-top:8px" onclick="copyVin()">Скопировать VIN</button>${Object.keys(OPT).map(selH).join('')}${Object.keys(OPT).map(selH).join('')}${String(S.brand||'').toLowerCase()==='kia'&&String(S.model||'').toLowerCase().replace(/[^a-zа-яё]/gi,'')==='cerato'&&Number(S.year)>=2008&&Number(S.year)<=2013?'':''}${S.km==null?`<label>Текущий пробег, км<input id="v" type="text" inputmode="numeric" data-km placeholder="например 148 500" onfocus="cl()"></label>`:''}<div class="bt"><button class="p" onclick="saveCar()">Сохранить</button><button class="s" onclick="hide()">Отмена</button></div>`);
+}
+async function copyVin(){
+  const vin=( $('#cv')?.value||'').trim().toUpperCase();
+  if(!vin){alert('Сначала укажите VIN автомобиля.');return}
+  try{await navigator.clipboard.writeText(vin);alert('VIN скопирован.')}
+  catch(e){const t=document.createElement('textarea');t.value=vin;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();alert(ok?'VIN скопирован.':'Не удалось скопировать VIN.')}
 }
 function saveCar(){
   let b=$('#cb').value.trim();if(!b){alert('Введите марку машины');return}
@@ -2067,9 +2073,11 @@ function saveCar(){
     if(!Number.isFinite(k)||k<0){alert('Введите корректный неотрицательный пробег');return}
     S.km=k;S.kmManual=k;logKm(k);
   }
+  const vin=( $('#cv')?.value||'').trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'');
+  if(vin&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)){alert('VIN должен содержать ровно 17 символов. Буквы I, O и Q не допускаются.');return}
   const at={};Object.keys(OPT).forEach(k=>at[k]=$('#a-'+k).value);
   const key=JSON.stringify(at)+y,ch=key!=S.akey;
-  S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;
+  S.brand=b;S.model=m;S.year=y;S.eng=e;S.attrs=at;S.vin=vin;
   if(at.fuel&&at.gear&&ch){S.akey=key;applyRec()}
   S.car=[b,m].filter(Boolean).join(' ');
   if(pendingCar===S){
@@ -2157,7 +2165,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!updateReloaded){sessionStorage.setItem('autoto-sw-reloaded','1');location.reload()}
   });
-  navigator.serviceWorker.register('sw.js?v=20261228-3',{updateViaCache:'none'}).then(reg=>{
+  navigator.serviceWorker.register('sw.js?v=20261229-vin1',{updateViaCache:'none'}).then(reg=>{
     reg.update().catch(()=>{});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
   }).catch(()=>{});
